@@ -55,7 +55,7 @@ export async function getProfile(userId: string) {
 export async function getCheckoutProfile(userId: string) {
   const [verification, address] = await Promise.all([
     getVerification(userId),
-    prisma.address.findFirst({ where: { userId, isDefault: true }, select: { line: true, sector: true, reference: true } }),
+    prisma.address.findFirst({ where: { userId, isDefault: true }, select: { line: true, sector: true, reference: true, lat: true, lng: true } }),
   ]);
   return { ...verification, address };
 }

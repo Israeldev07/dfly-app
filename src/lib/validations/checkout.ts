@@ -1,5 +1,10 @@
 import { z } from "zod";
 import { lineKey } from "@/modules/catalog/options";
+import { inServiceArea } from "@/modules/ordering/service-area";
+
+const PIN_MESSAGE = "Marca en el mapa dónde entregamos tu pedido";
+/** Coordenada del pin del mapa (campo oculto; vacío si el cliente no marcó nada). */
+const coordinate = z.string({ error: PIN_MESSAGE }).trim().min(1, PIN_MESSAGE).pipe(z.coerce.number({ error: PIN_MESSAGE }));
 
 /** Igual que `MAX_QTY` del carrito: por línea (producto + opciones elegidas). */
 const MAX_QTY = 50;
@@ -46,6 +51,8 @@ export const checkoutSchema = z.object({
   addressLine: z.string().trim().min(5, "Escribe calle y número").max(160),
   sector: z.string().trim().min(2, "Indica tu barrio o sector").max(60),
   reference: z.string().trim().max(160).optional().transform((v) => v || null),
+  lat: coordinate,
+  lng: coordinate,
   notes: z.string().trim().max(300, "Máximo 300 caracteres").optional().transform((v) => v || null),
   paymentMethod: z.enum(["CASH", "TRANSFER"], { error: "Elige cómo vas a pagar" }),
   /** Total que vio el cliente. Si no coincide con el de la base de datos, no se crea el pedido. */
@@ -53,6 +60,10 @@ export const checkoutSchema = z.object({
     .number({ error: "Recarga la página para ver tu total actualizado." })
     .int("Recarga la página para ver tu total actualizado.")
     .min(0, "Recarga la página para ver tu total actualizado."),
+}).superRefine((input, ctx) => {
+  if (!inServiceArea(input.lat, input.lng)) {
+    ctx.addIssue({ code: "custom", path: ["lat"], message: "Ese punto está fuera de nuestra zona de entrega en Otavalo." });
+  }
 });
 
 export type CheckoutInput = z.infer<typeof checkoutSchema>;

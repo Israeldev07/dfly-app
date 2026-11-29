@@ -7,6 +7,8 @@ const base = {
   sector: "Centro",
   paymentMethod: "CASH",
   expectedTotalCents: "1000",
+  lat: "0.2343",
+  lng: "-78.2617",
 };
 const parse = (items: unknown[]) => checkoutSchema.safeParse({ ...base, items: JSON.stringify(items) });
 const itemsError = (items: unknown[]) => {
@@ -39,5 +41,27 @@ describe("checkoutSchema · tope de unidades", () => {
       { productId: "p1", quantity: 50, optionIds: ["b"] },
     ];
     expect(parse(items).success).toBe(true);
+  });
+});
+
+describe("checkoutSchema · pin del mapa", () => {
+  const items = JSON.stringify([{ productId: "p1", quantity: 1 }]);
+  const latError = (extra: Record<string, string>) => {
+    const result = checkoutSchema.safeParse({ ...base, items, ...extra });
+    return result.success ? null : result.error.issues.find((i) => i.path[0] === "lat")?.message;
+  };
+
+  it("guarda el pin como número", () => {
+    const result = checkoutSchema.safeParse({ ...base, items });
+    expect(result.success && [result.data.lat, result.data.lng]).toEqual([0.2343, -78.2617]);
+  });
+
+  it("es obligatorio", () => {
+    expect(latError({ lat: "", lng: "" })).toBe("Marca en el mapa dónde entregamos tu pedido");
+    expect(latError({ lat: "abc" })).toBe("Marca en el mapa dónde entregamos tu pedido");
+  });
+
+  it("rechaza un punto fuera de Otavalo", () => {
+    expect(latError({ lat: "-0.1807", lng: "-78.4678" })).toBe("Ese punto está fuera de nuestra zona de entrega en Otavalo.");
   });
 });

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
 import { Banknote, Landmark, ShieldCheck } from "lucide-react";
 import { Field, FormError, SubmitButton } from "@/components/forms";
+import { LocationPicker } from "@/components/map/location-picker";
 import { formatUsd } from "@/lib/money";
 import { createOrderAction, quoteCartAction, type CheckoutState } from "@/modules/ordering/actions";
 import type { CartChange, CartQuote } from "@/modules/ordering/cart-sync";
@@ -15,9 +16,11 @@ type Props = {
   phoneVerified: boolean;
   emailVerified: boolean;
   defaults: { addressLine: string; sector: string; reference: string };
+  /** Pin de la última entrega, para precargar el mapa. */
+  defaultLocation: { lat: number; lng: number } | null;
 };
 
-export function CheckoutForm({ deliveryFeeCents, phoneVerified, emailVerified, defaults }: Props) {
+export function CheckoutForm({ deliveryFeeCents, phoneVerified, emailVerified, defaults, defaultLocation }: Props) {
   const blocker = !emailVerified
     ? "Verifica tu correo para poder hacer tu pedido."
     : !phoneVerified
@@ -42,6 +45,10 @@ export function CheckoutForm({ deliveryFeeCents, phoneVerified, emailVerified, d
   const fe = state.fieldErrors ?? {};
   const v = { ...defaults, notes: "", paymentMethod: "CASH", ...state.values };
   const feeCents = state.deliveryFeeCents ?? deliveryFeeCents;
+  // Pin inicial del mapa. Tras un error el selector conserva su propio estado; esto cubre el caso de que se vuelva a montar.
+  const keptLat = Number(state.values?.lat);
+  const keptLng = Number(state.values?.lng);
+  const location = state.values?.lat && Number.isFinite(keptLat) && Number.isFinite(keptLng) ? { lat: keptLat, lng: keptLng } : defaultLocation;
 
   const storeId = store?.id;
   useEffect(() => {
@@ -111,6 +118,7 @@ export function CheckoutForm({ deliveryFeeCents, phoneVerified, emailVerified, d
             required
             error={fe.sector}
           />
+          <LocationPicker initial={location} error={fe.lat ?? fe.lng} />
           <Field
             label="Referencia (opcional)"
             name="reference"

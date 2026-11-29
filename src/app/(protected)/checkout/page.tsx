@@ -57,6 +57,7 @@ export default async function CheckoutPage() {
           sector: address?.sector ?? "",
           reference: address?.reference ?? "",
         }}
+        defaultLocation={address?.lat != null && address.lng != null ? { lat: address.lat, lng: address.lng } : null}
       />
     </main>
   );

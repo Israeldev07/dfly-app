@@ -34,7 +34,7 @@ export type CheckoutState = {
   deliveryFeeCents?: number;
 };
 
-const KEPT_FIELDS = ["addressLine", "sector", "reference", "notes", "paymentMethod"] as const;
+const KEPT_FIELDS = ["addressLine", "sector", "reference", "notes", "paymentMethod", "lat", "lng"] as const;
 
 /** Productos disponibles (con precio y opciones de la BD) de un comercio activo. */
 function availableProducts(storeId: string, productIds: string[]): Promise<ProductWithOptions[]> {
@@ -200,13 +200,22 @@ export async function createOrderAction(_prev: CheckoutState, formData: FormData
             customerName,
             customerPhone,
             deliveryAddress,
+            deliveryLat: input.lat,
+            deliveryLng: input.lng,
             items: { create: lines },
             events: { create: { from: null, to: "PENDING", actor: "CUSTOMER" } },
           },
           select: { id: true, publicCode: true },
         });
 
-        await saveDefaultAddress(tx, userId, input.addressLine, input.sector, store.city, input.reference);
+        await saveDefaultAddress(tx, userId, {
+          line: input.addressLine,
+          sector: input.sector,
+          city: store.city,
+          reference: input.reference,
+          lat: input.lat,
+          lng: input.lng,
+        });
 
         const messages = buildMessages(publicCode, created.id);
         await enqueue(tx, created.id, "ADMIN_NEW_ORDER", adminPhone(), messages.admin);
@@ -229,13 +238,9 @@ export async function createOrderAction(_prev: CheckoutState, formData: FormData
 async function saveDefaultAddress(
   tx: Prisma.TransactionClient,
   userId: string,
-  line: string,
-  sector: string,
-  city: string,
-  reference: string | null,
+  data: { line: string; sector: string; city: string; reference: string | null; lat: number; lng: number },
 ) {
   const current = await tx.address.findFirst({ where: { userId, isDefault: true }, select: { id: true } });
-  const data = { line, sector, city, reference };
   if (current) await tx.address.update({ where: { id: current.id }, data });
   else await tx.address.create({ data: { ...data, userId, label: "Casa", isDefault: true } });
 }

@@ -78,7 +78,8 @@ export async function applyStoreResponse(
         // Un solo aviso de cada tipo por pedido aunque el comercio pulse varias veces (cada pulsación trae otro
         // waMessageId). Al expirar, el cron ya avisó al comercio; entonces solo falta avisar al dueño.
         const [storeNoticed, adminNoticed] = await Promise.all([
-          tx.outboxMessage.count({ where: { orderId, kind: "STORE_LATE_RESPONSE" } }),
+          // Si ya se le dijo que se canceló (STORE_CANCELLED), no se le repite con otro aviso.
+          tx.outboxMessage.count({ where: { orderId, kind: { in: ["STORE_LATE_RESPONSE", "STORE_CANCELLED"] } } }),
           tx.outboxMessage.count({ where: { orderId, kind: "ADMIN_LATE_RESPONSE" } }),
         ]);
         if (storeNoticed > 0 && adminNoticed > 0) return "already-answered";

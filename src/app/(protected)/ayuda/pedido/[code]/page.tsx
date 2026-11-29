@@ -44,7 +44,11 @@ export default async function HelpOrderPage({ params }: PageProps<"/ayuda/pedido
         <h2 id="cancelar" className="text-[18px] font-bold">
           Cancelar
         </h2>
-        <OrderCancelOptions code={order.publicCode} status={order.status} request={order.cancellationRequest} place="help" />
+        <OrderCancelOptions
+          code={order.publicCode}
+          status={order.status}
+          category={order.store.category}
+          request={order.cancellationRequest} place="help" />
       </section>
 
       <Link

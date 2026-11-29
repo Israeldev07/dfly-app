@@ -10,6 +10,7 @@ import {
 import { adminPhone, enqueue } from "@/modules/messaging/outbox";
 import { canTransition, customerCanCancelNow, customerCanRequestCancel, storeNeedsCancelNotice } from "./domain";
 import { storeNoticeRecipient } from "./store-contact";
+import { DELIVERY_NOTICE_KINDS, skipDeliveryNotices } from "./delivery-notices";
 import { transitionOrder } from "./transitions";
 
 const cancelSelect = {
@@ -18,7 +19,7 @@ const cancelSelect = {
   publicCode: true,
   customerName: true,
   customerPhone: true,
-  store: { select: { name: true, whatsappPhone: true } },
+  store: { select: { name: true, whatsappPhone: true, category: true } },
 } satisfies Prisma.OrderSelect;
 
 type CancellableOrder = Prisma.OrderGetPayload<{ select: typeof cancelSelect }>;
@@ -43,11 +44,13 @@ async function applyCancellation(
     where: { orderId: order.id, kind: "STORE_REQUEST", status: { in: ["PENDING", "FAILED"] } },
     data: { status: "SKIPPED", lastError: "Pedido cancelado antes de enviarse por completo" },
   });
+  // "Va en camino" / "Sal a recibirlo" que no salieron: ya no aplican.
+  await skipDeliveryNotices(tx, order.id, DELIVERY_NOTICE_KINDS, "Pedido cancelado");
   const storeMessages = await tx.outboxMessage.findMany({
     where: { orderId: order.id, kind: { in: ["STORE_REQUEST", "STORE_CANCELLED", "STORE_LATE_RESPONSE"] } },
     select: { kind: true, status: true, partsSent: true },
   });
-  if (storeNeedsCancelNotice(storeMessages)) {
+  if (storeNeedsCancelNotice(storeMessages, order.status)) {
     await enqueue(
       tx,
       order.id,
@@ -109,7 +112,7 @@ export async function cancelOrderByCustomer(publicCode: string, userId: string):
   const order = await prisma.order.findFirst({ where: { publicCode, userId }, select: cancelSelect });
   if (!order) return { result: "not-found" };
   if (!customerCanCancelNow(order.status)) {
-    return customerCanRequestCancel(order.status)
+    return customerCanRequestCancel(order.status, order.store.category)
       ? { result: "needs-request", status: order.status }
       : { result: "not-cancellable", status: order.status };
   }
@@ -119,7 +122,7 @@ export async function cancelOrderByCustomer(publicCode: string, userId: string):
 
   // Cambió mientras tanto (p. ej. el comercio aceptó justo ahora): se informa el estado real.
   const current = await prisma.order.findUniqueOrThrow({ where: { id: order.id }, select: { status: true } });
-  return customerCanRequestCancel(current.status)
+  return customerCanRequestCancel(current.status, order.store.category)
     ? { result: "needs-request", status: current.status }
     : { result: "not-cancellable", status: current.status };
 }

@@ -16,7 +16,7 @@ export function getCustomerOrder(publicCode: string, userId: string) {
       notes: true,
       createdAt: true,
       respondedAt: true,
-      store: { select: { name: true, slug: true } },
+      store: { select: { name: true, slug: true, category: true } },
       items: { select: { id: true, nameSnapshot: true, optionsSummary: true, unitPriceCents: true, quantity: true } },
       cancellationRequest: { select: { status: true, createdAt: true } },
     },

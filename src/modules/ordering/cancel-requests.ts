@@ -20,14 +20,18 @@ export type RequestCancelResult =
 export async function requestCancellation(publicCode: string, userId: string, reason: string): Promise<RequestCancelResult> {
   const order = await prisma.order.findFirst({
     where: { publicCode, userId },
-    select: { id: true, status: true, publicCode: true, customerName: true, store: { select: { name: true } } },
+    select: { id: true, status: true, publicCode: true, customerName: true, store: { select: { name: true, category: true } } },
   });
   if (!order) return { result: "not-found" };
   if (customerCanCancelNow(order.status)) return { result: "can-cancel-now" };
-  if (!customerCanRequestCancel(order.status)) return { result: "not-cancellable" };
+  if (!customerCanRequestCancel(order.status, order.store.category)) return { result: "not-cancellable" };
 
   try {
-    await prisma.$transaction(async (tx) => {
+    const created = await prisma.$transaction(async (tx) => {
+      // Condicionado al estado que se validó (y bloquea la fila): si el admin marcó "Entregado" entre
+      // medias, no queda una solicitud pendiente que nadie pueda resolver.
+      const { count } = await tx.order.updateMany({ where: { id: order.id, status: order.status }, data: { updatedAt: new Date() } });
+      if (count === 0) return false;
       await tx.cancellationRequest.create({ data: { orderId: order.id, userId, reason }, select: { id: true } });
       await enqueue(
         tx,
@@ -36,7 +40,9 @@ export async function requestCancellation(publicCode: string, userId: string, re
         adminPhone(),
         adminCancelRequestMessage(order.publicCode, order.store.name, order.customerName, reason),
       );
+      return true;
     });
+    if (!created) return { result: "not-cancellable" };
   } catch (error) {
     // Una solicitud por pedido (orderId @unique).
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") return { result: "already-requested" };

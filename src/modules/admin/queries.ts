@@ -5,6 +5,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import type { OrderStatus } from "@/generated/prisma/enums";
 import type { OrderFilters } from "@/lib/validations/admin";
 import { optionGroupsSelect } from "@/modules/catalog/queries";
+import { CONFIRMED_STATUSES } from "@/modules/ordering/domain";
 import { adminOrdersWhere, ecuadorDayRange, NEEDS_ATTENTION } from "./domain";
 
 // Todo este módulo es solo para el panel: las páginas que lo usan llaman antes a `requireAdmin`.
@@ -17,7 +18,7 @@ export async function getTodaySummary(now = new Date()) {
 
   const [byStatus, accepted, attention, attentionTotal] = await Promise.all([
     prisma.order.groupBy({ by: ["status"], where: today, _count: { _all: true } }),
-    prisma.order.aggregate({ where: { ...today, status: "ACCEPTED" }, _sum: { totalCents: true } }),
+    prisma.order.aggregate({ where: { ...today, status: { in: [...CONFIRMED_STATUSES] } }, _sum: { totalCents: true } }),
     prisma.order.findMany({
       where: NEEDS_ATTENTION,
       orderBy: { createdAt: "desc" },
@@ -32,7 +33,8 @@ export async function getTodaySummary(now = new Date()) {
   return {
     total,
     waiting: (counts.PENDING ?? 0) + (counts.SENT_TO_STORE ?? 0),
-    accepted: counts.ACCEPTED ?? 0,
+    // Aceptados por el comercio, sigan en preparación, en camino o ya entregados.
+    accepted: CONFIRMED_STATUSES.reduce((sum, st) => sum + (counts[st] ?? 0), 0),
     rejected: counts.REJECTED ?? 0,
     expired: counts.EXPIRED ?? 0,
     cancelled: counts.CANCELLED ?? 0,
@@ -86,10 +88,16 @@ export function getAdminOrder(publicCode: string) {
       customerName: true,
       customerPhone: true,
       deliveryAddress: true,
+      deliveryLat: true,
+      deliveryLng: true,
+      courierLat: true,
+      courierLng: true,
+      courierLocatedAt: true,
+      courierLinkVersion: true,
       createdAt: true,
       respondedAt: true,
       user: { select: { email: true } },
-      store: { select: { id: true, name: true, sector: true } },
+      store: { select: { id: true, name: true, sector: true, category: true } },
       cancellationRequest: { select: { reason: true, status: true, createdAt: true, resolvedAt: true } },
       items: { select: { id: true, nameSnapshot: true, optionsSummary: true, unitPriceCents: true, quantity: true } },
       events: { orderBy: { createdAt: "asc" }, select: { id: true, from: true, to: true, actor: true, createdAt: true } },

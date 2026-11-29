@@ -16,6 +16,21 @@ export const STATUS_COPY: Record<OrderStatus, { label: string; detail: string; t
     detail: "El comercio aceptó tu pedido y lo está preparando. Te avisamos por WhatsApp.",
     tone: "ok",
   },
+  ON_THE_WAY: {
+    label: "En camino",
+    detail: "Tu pedido ya salió y va hacia ti. Te avisamos por WhatsApp cuando llegue.",
+    tone: "ok",
+  },
+  ARRIVED: {
+    label: "¡Tu pedido llegó!",
+    detail: "El repartidor está afuera. Sal a recibirlo.",
+    tone: "ok",
+  },
+  DELIVERED: {
+    label: "Entregado",
+    detail: "¡Buen provecho! Gracias por pedir con Dfly.",
+    tone: "ok",
+  },
   REJECTED: {
     label: "No disponible",
     detail: "El comercio no pudo tomar tu pedido. No se te cobrará nada.",

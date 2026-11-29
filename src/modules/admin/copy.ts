@@ -7,10 +7,20 @@ export const ADMIN_STATUS: Record<OrderStatus, { label: string; tone: Tone }> = 
   PENDING: { label: "Por enviar", tone: "wait" },
   SENT_TO_STORE: { label: "Esperando comercio", tone: "wait" },
   ACCEPTED: { label: "Aceptado", tone: "ok" },
+  ON_THE_WAY: { label: "En camino", tone: "ok" },
+  ARRIVED: { label: "Llegó", tone: "ok" },
+  DELIVERED: { label: "Entregado", tone: "muted" },
   REJECTED: { label: "Rechazado", tone: "bad" },
   EXPIRED: { label: "Sin respuesta", tone: "bad" },
   CANCELLED: { label: "Cancelado", tone: "muted" },
 };
+
+/** Botones de entrega del panel: qué marca cada paso y qué le llega al cliente. */
+export const DELIVERY_STEP_COPY = {
+  ON_THE_WAY: { label: "Salió a entregar", pending: "Marcando…", hint: "Avisamos al cliente que va en camino." },
+  ARRIVED: { label: "Ya llegó", pending: "Avisando…", hint: "Avisamos al cliente que salga a recibirlo." },
+  DELIVERED: { label: "Entregado", pending: "Guardando…", hint: "Cierra el pedido. No se envía mensaje." },
+} as const;
 
 export const STATUS_FILTERS: { value: string; label: string }[] = [
   { value: "", label: "Todos" },
@@ -31,6 +41,8 @@ export const MESSAGE_KIND: Record<OutboxKind, string> = {
   ADMIN_CUSTOMER_CANCELLED: "Cancelado por el cliente: aviso al dueño",
   ADMIN_CANCEL_REQUEST: "Solicitud de cancelación al dueño",
   CUSTOMER_CANCEL_REJECTED: "Cancelación rechazada: aviso al cliente",
+  CUSTOMER_ON_THE_WAY: "En camino: aviso al cliente",
+  CUSTOMER_ARRIVED: "Ya llegó: aviso al cliente",
 };
 
 export const MESSAGE_STATUS: Record<OutboxStatus, { label: string; tone: Tone }> = {

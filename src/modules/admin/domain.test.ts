@@ -64,6 +64,16 @@ describe("reglas del panel", () => {
     expect(canRetryMessage("STORE_REQUEST", "FAILED", "SENT_TO_STORE", 0)).toBe(false);
     expect(canRetryMessage("STORE_REQUEST", "FAILED", "EXPIRED", 1)).toBe(false);
     expect(canRetryMessage("STORE_REQUEST", "FAILED", "CANCELLED", 1)).toBe(false);
+    // Ya lo retiró el repartidor: completarle el pedido al comercio no sirve.
+    expect(canRetryMessage("STORE_REQUEST", "FAILED", "ON_THE_WAY", 1)).toBe(false);
+  });
+
+  it("los avisos de entrega solo se reintentan mientras el pedido siga en ese paso", () => {
+    expect(canRetryMessage("CUSTOMER_ON_THE_WAY", "FAILED", "ON_THE_WAY", 0)).toBe(true);
+    expect(canRetryMessage("CUSTOMER_ON_THE_WAY", "FAILED", "ARRIVED", 0)).toBe(false);
+    expect(canRetryMessage("CUSTOMER_ARRIVED", "FAILED", "ARRIVED", 0)).toBe(true);
+    expect(canRetryMessage("CUSTOMER_ARRIVED", "FAILED", "DELIVERED", 0)).toBe(false);
+    expect(canRetryMessage("CUSTOMER_ARRIVED", "FAILED", "CANCELLED", 0)).toBe(false);
   });
 });
 

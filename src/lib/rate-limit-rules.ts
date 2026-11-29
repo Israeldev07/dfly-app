@@ -30,6 +30,8 @@ export const RATE_LIMITS = {
   /** Enlaces de recuperación: por correo (no inundar un buzón) y por IP (no barrer correos). */
   "password-reset:email": { limit: 3, windowSec: 60 * 60 },
   "password-reset:ip": { limit: 10, windowSec: 60 * 60 },
+  /** Ubicación del repartidor: el enlace la envía cada ~15 s; el tope deja margen y frena abusos del enlace. */
+  "courier-location:order": { limit: 40, windowSec: 5 * 60 },
 } as const satisfies Record<string, { limit: number; windowSec: number; blockSec?: number }>;
 
 export type RateLimitPolicy = keyof typeof RATE_LIMITS;

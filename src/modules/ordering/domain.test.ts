@@ -44,9 +44,9 @@ describe("cancelación por el cliente", () => {
   });
 
   it("con el pedido aceptado solo puede solicitarla", () => {
-    expect(customerCanRequestCancel("ACCEPTED")).toBe(true);
+    expect(customerCanRequestCancel("ACCEPTED", "RESTAURANT")).toBe(true);
     for (const s of ["PENDING", "SENT_TO_STORE", "EXPIRED", "REJECTED", "CANCELLED"] as const) {
-      expect(customerCanRequestCancel(s)).toBe(false);
+      expect(customerCanRequestCancel(s, "MARKET")).toBe(false);
     }
   });
 
@@ -175,21 +175,26 @@ describe("storeNeedsCancelNotice", () => {
   const req = (status: "PENDING" | "SENT" | "FAILED" | "SKIPPED", partsSent = 0) => ({ kind: "STORE_REQUEST" as const, status, partsSent });
 
   it("avisa si el comercio recibió el pedido entero o su primer mensaje", () => {
-    expect(storeNeedsCancelNotice([req("SENT")])).toBe(true);
-    expect(storeNeedsCancelNotice([req("FAILED", 1)])).toBe(true);
-    expect(storeNeedsCancelNotice([req("SKIPPED", 2)])).toBe(true);
+    expect(storeNeedsCancelNotice([req("SENT")], "ACCEPTED")).toBe(true);
+    expect(storeNeedsCancelNotice([req("FAILED", 1)], "ACCEPTED")).toBe(true);
+    expect(storeNeedsCancelNotice([req("SKIPPED", 2)], "ACCEPTED")).toBe(true);
   });
 
   it("no avisa si el pedido nunca le llegó", () => {
-    expect(storeNeedsCancelNotice([req("PENDING")])).toBe(false);
-    expect(storeNeedsCancelNotice([req("FAILED")])).toBe(false);
-    expect(storeNeedsCancelNotice([])).toBe(false);
+    expect(storeNeedsCancelNotice([req("PENDING")], "ACCEPTED")).toBe(false);
+    expect(storeNeedsCancelNotice([req("FAILED")], "ACCEPTED")).toBe(false);
+    expect(storeNeedsCancelNotice([], "ACCEPTED")).toBe(false);
   });
 
   it("no repite el aviso si ya se le dijo que no lo prepare", () => {
     const late = { kind: "STORE_LATE_RESPONSE" as const, status: "SENT" as const, partsSent: 0 };
     const cancelled = { kind: "STORE_CANCELLED" as const, status: "PENDING" as const, partsSent: 0 };
-    expect(storeNeedsCancelNotice([req("SENT"), late])).toBe(false);
-    expect(storeNeedsCancelNotice([req("SENT"), cancelled])).toBe(false);
+    expect(storeNeedsCancelNotice([req("SENT"), late], "ACCEPTED")).toBe(false);
+    expect(storeNeedsCancelNotice([req("SENT"), cancelled], "ACCEPTED")).toBe(false);
+  });
+
+  it("no le dice \"no lo prepares\" si el repartidor ya lo retiró", () => {
+    expect(storeNeedsCancelNotice([req("SENT")], "ON_THE_WAY")).toBe(false);
+    expect(storeNeedsCancelNotice([req("SENT")], "ARRIVED")).toBe(false);
   });
 });

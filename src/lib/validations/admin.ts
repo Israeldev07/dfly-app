@@ -126,7 +126,17 @@ export function optionGroupsErrorMessage(issue: { path: PropertyKey[]; message: 
   return `${where}: ${issue.message}.`;
 }
 
-const ORDER_STATUSES = ["PENDING", "SENT_TO_STORE", "ACCEPTED", "REJECTED", "EXPIRED", "CANCELLED"] as const;
+const ORDER_STATUSES = [
+  "PENDING",
+  "SENT_TO_STORE",
+  "ACCEPTED",
+  "ON_THE_WAY",
+  "ARRIVED",
+  "DELIVERED",
+  "REJECTED",
+  "EXPIRED",
+  "CANCELLED",
+] as const;
 
 /** Filtros de la lista de pedidos (vienen de la URL; lo inválido se ignora). */
 export const orderFiltersSchema = z.object({
@@ -137,6 +147,13 @@ export const orderFiltersSchema = z.object({
 });
 
 export const idSchema = z.string().min(1).max(40);
+
+/** Paso de entrega que marca el admin, con el estado que veía (para no saltarse pasos si cambió). */
+export const deliveryStepSchema = z.object({
+  orderId: idSchema,
+  from: z.enum(["ACCEPTED", "ON_THE_WAY", "ARRIVED"]),
+  step: z.enum(["ON_THE_WAY", "ARRIVED", "DELIVERED"]),
+});
 
 export type StoreInput = z.infer<typeof storeSchema>;
 export type ProductInput = z.infer<typeof productSchema>;

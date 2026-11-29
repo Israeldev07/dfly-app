@@ -5,12 +5,13 @@ import { usePathname, useRouter } from "next/navigation";
 import { useCart } from "@/modules/ordering/cart-store";
 
 /**
- * Refresca la página cada 5 s mientras el pedido espera respuesta (solo con la pestaña visible),
+ * Refresca la página cada `refreshMs` mientras el pedido sigue vivo (esperando al comercio o en
+ * entrega; solo con la pestaña visible),
  * y vacía el carrito cuando el pedido se acaba de crear. Luego quita `?nuevo=1` de la URL
  * (replace, sin entrada nueva en el historial): al volver o recargar no se vacía un carrito
  * nuevo ni reaparece "¡Pedido enviado!".
  */
-export function OrderLive({ waiting, justCreated }: { waiting: boolean; justCreated: boolean }) {
+export function OrderLive({ refreshMs, justCreated }: { refreshMs: number | null; justCreated: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
 
@@ -21,12 +22,12 @@ export function OrderLive({ waiting, justCreated }: { waiting: boolean; justCrea
   }, [justCreated, pathname, router]);
 
   useEffect(() => {
-    if (!waiting) return;
+    if (!refreshMs) return;
     const id = window.setInterval(() => {
       if (document.visibilityState === "visible") router.refresh();
-    }, 5000);
+    }, refreshMs);
     return () => window.clearInterval(id);
-  }, [waiting, router]);
+  }, [refreshMs, router]);
 
   return null;
 }

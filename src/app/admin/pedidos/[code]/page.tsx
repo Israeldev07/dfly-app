@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, MessageCircle, Phone } from "lucide-react";
+import { DeliveryPanel } from "@/components/admin/delivery-panel";
 import { CancelOrder, RejectCancelRequest, RetryMessage } from "@/components/admin/order-actions";
 import { StatusLabel } from "@/components/admin/status";
 import { formatUsd } from "@/lib/money";
@@ -9,7 +10,10 @@ import { ACTOR, ADMIN_STATUS, MESSAGE_KIND, MESSAGE_STATUS, PAYMENT, dateTime, t
 import { canAdminCancel, canRetryMessage } from "@/modules/admin/domain";
 import { getAdminOrder } from "@/modules/admin/queries";
 import { requireAdmin } from "@/modules/identity/session";
-import { storeNeedsCancelNotice } from "@/modules/ordering/domain";
+import { appUrl } from "@/lib/email";
+import { googleMapsDirections } from "@/lib/maps";
+import { courierToken } from "@/modules/ordering/courier-link";
+import { isDeliveryInProgress, nextDeliverySteps, pickedUpByCourier, storeNeedsCancelNotice } from "@/modules/ordering/domain";
 
 // Día en Ecuador, para mostrar la fecha de un mensaje solo si no es del mismo día que el pedido.
 const dayKey = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Guayaquil" });
@@ -40,11 +44,17 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/pedid
   if (!order) notFound();
 
   const status = ADMIN_STATUS[order.status];
-  const storeWillBeNotified = storeNeedsCancelNotice(order.messages);
+  const storeWillBeNotified = storeNeedsCancelNotice(order.messages, order.status);
   const sameDay = (d: Date) => dayKey.format(d) === dayKey.format(order.createdAt);
   const phoneDigits = order.customerPhone.replace(/\D/g, "");
   const request = order.cancellationRequest;
   const requestPending = request?.status === "PENDING";
+  const foodOnTheWay = order.store.category === "RESTAURANT" && pickedUpByCourier(order.status);
+  const home = order.deliveryLat != null && order.deliveryLng != null ? { lat: order.deliveryLat, lng: order.deliveryLng } : null;
+  const courier =
+    order.courierLat != null && order.courierLng != null && order.courierLocatedAt
+      ? { lat: order.courierLat, lng: order.courierLng, at: order.courierLocatedAt.toISOString() }
+      : null;
 
   return (
     <main className="flex flex-col gap-6">
@@ -186,7 +196,28 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/pedid
           <div className="flex flex-col gap-1">
             <h2 className="text-[13px] font-medium text-ink-soft">Entrega</h2>
             <p className="text-[15px] leading-snug">{order.deliveryAddress}</p>
+            {home ? (
+              <a
+                href={googleMapsDirections(home)}
+                target="_blank"
+                rel="noreferrer"
+                className="w-fit text-[14px] font-semibold text-store underline hover:text-ink"
+              >
+                Abrir en Google Maps
+              </a>
+            ) : null}
           </div>
+          {isDeliveryInProgress(order.status) ? (
+            <DeliveryPanel
+              orderId={order.id}
+              publicCode={order.publicCode}
+              status={order.status}
+              steps={nextDeliverySteps(order.status)}
+              home={home}
+              courier={courier}
+              courierUrl={`${appUrl()}/r/${courierToken(order.id, order.courierLinkVersion)}`}
+            />
+          ) : null}
           {order.respondedAt ? (
             <div className="flex flex-col gap-1">
               <h2 className="text-[13px] font-medium text-ink-soft">Respuesta del comercio</h2>
@@ -206,13 +237,23 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/pedid
               </p>
             </div>
           ) : null}
-          {canAdminCancel(order.status) ? (
+          {canAdminCancel(order.status) || requestPending ? (
             <div className="flex flex-col gap-2 border-t border-line pt-5">
-              <CancelOrder
-                orderId={order.id}
-                storeWillBeNotified={storeWillBeNotified}
-                label={requestPending ? "Aprobar y cancelar pedido" : "Cancelar pedido"}
-              />
+              {canAdminCancel(order.status) ? (
+                <>
+                  {foodOnTheWay ? (
+                    <p className="text-[13.5px] leading-snug text-ink-soft">
+                      La comida ya va en camino y no se puede devolver: cancela solo en casos excepcionales (el cliente
+                      no aparece, dirección falsa). El comercio no recibe aviso.
+                    </p>
+                  ) : null}
+                  <CancelOrder
+                    orderId={order.id}
+                    storeWillBeNotified={storeWillBeNotified}
+                    label={requestPending ? "Aprobar y cancelar pedido" : "Cancelar pedido"}
+                  />
+                </>
+              ) : null}
               {requestPending ? <RejectCancelRequest orderId={order.id} /> : null}
             </div>
           ) : null}

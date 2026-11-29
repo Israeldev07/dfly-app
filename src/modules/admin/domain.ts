@@ -104,9 +104,13 @@ export function canRetryMessage(
   partsSent: number,
 ) {
   if (messageStatus !== "FAILED") return false;
+  // "Va en camino" / "Sal a recibirlo" solo mientras el pedido siga en ese paso.
+  if (kind === "CUSTOMER_ON_THE_WAY") return orderStatus === "ON_THE_WAY";
+  if (kind === "CUSTOMER_ARRIVED") return orderStatus === "ARRIVED";
   if (kind !== "STORE_REQUEST") return true;
   if (orderStatus === "PENDING") return true;
   // Pedido largo: el comercio recibió el primer mensaje pero falló una continuación. Reintentar
   // solo envía lo que falta, y vale mientras el pedido siga en curso.
+  // Una vez retirado por el repartidor, completarle el pedido al comercio ya no sirve.
   return partsSent > 0 && (orderStatus === "SENT_TO_STORE" || orderStatus === "ACCEPTED");
 }

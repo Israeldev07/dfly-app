@@ -1,4 +1,4 @@
-import type { OrderStatus, OutboxKind, OutboxStatus } from "@/generated/prisma/enums";
+import type { OrderStatus, OutboxKind, OutboxStatus, StoreCategory } from "@/generated/prisma/enums";
 import { generateCode } from "@/lib/codes";
 
 /** Estados en los que el cliente todavía espera respuesta del comercio. */
@@ -8,10 +8,14 @@ export const WAITING_STATUSES: readonly OrderStatus[] = ["PENDING", "SENT_TO_STO
 const TRANSITIONS: Record<OrderStatus, readonly OrderStatus[]> = {
   PENDING: ["SENT_TO_STORE", "CANCELLED"],
   SENT_TO_STORE: ["ACCEPTED", "REJECTED", "EXPIRED", "CANCELLED"],
-  ACCEPTED: ["CANCELLED"],
+  ACCEPTED: ["ON_THE_WAY", "CANCELLED"],
   REJECTED: [],
   EXPIRED: ["CANCELLED"],
   CANCELLED: [],
+  // "Ya llegó" se puede saltar si el repartidor entrega sin que el admin alcance a marcarlo.
+  ON_THE_WAY: ["ARRIVED", "DELIVERED", "CANCELLED"],
+  ARRIVED: ["DELIVERED", "CANCELLED"],
+  DELIVERED: [],
 };
 
 export function canTransition(from: OrderStatus, to: OrderStatus) {
@@ -46,9 +50,48 @@ export function customerCanCancelNow(status: OrderStatus) {
   return status === "PENDING" || status === "SENT_TO_STORE" || status === "EXPIRED";
 }
 
-/** Pedido aceptado (en preparación): la cancelación se solicita y la decide Dfly. */
-export function customerCanRequestCancel(status: OrderStatus) {
-  return status === "ACCEPTED";
+/** El repartidor ya retiró el pedido del comercio (va en camino o está en la puerta). */
+export function pickedUpByCourier(status: OrderStatus) {
+  return status === "ON_THE_WAY" || status === "ARRIVED";
+}
+
+/**
+ * Pedido aceptado: la cancelación se solicita y la decide Dfly. Una vez que el repartidor lo retiró,
+ * la comida preparada ya no se puede devolver, así que el cliente de un restaurante ya no puede
+ * solicitarla (el admin conserva la opción para casos excepcionales). Lo de Market, Farmacia,
+ * Bebidas y Mascotas sí se puede devolver: el cliente la solicita hasta la entrega.
+ */
+export function customerCanRequestCancel(status: OrderStatus, category: StoreCategory) {
+  if (status === "ACCEPTED") return true;
+  return pickedUpByCourier(status) && category !== "RESTAURANT";
+}
+
+/** Estados de la entrega: el comercio aceptó y el pedido aún no se entrega. */
+export const DELIVERY_STATUSES = ["ACCEPTED", "ON_THE_WAY", "ARRIVED"] as const satisfies readonly OrderStatus[];
+export type DeliveryStatus = (typeof DELIVERY_STATUSES)[number];
+
+/** El comercio aceptó el pedido (cuenta como venta), esté en preparación, en camino o entregado. */
+export const CONFIRMED_STATUSES: readonly OrderStatus[] = [...DELIVERY_STATUSES, "DELIVERED"];
+
+export function isDeliveryInProgress(status: OrderStatus): status is DeliveryStatus {
+  return (DELIVERY_STATUSES as readonly OrderStatus[]).includes(status);
+}
+
+export type DeliveryStep = "ON_THE_WAY" | "ARRIVED" | "DELIVERED";
+
+/** Pasos de la entrega que el admin puede marcar desde el estado actual, el principal primero. */
+export function nextDeliverySteps(status: OrderStatus): DeliveryStep[] {
+  if (status === "ACCEPTED") return ["ON_THE_WAY"];
+  if (status === "ON_THE_WAY") return ["ARRIVED", "DELIVERED"];
+  if (status === "ARRIVED") return ["DELIVERED"];
+  return [];
+}
+
+/** Aviso por WhatsApp al cliente en cada paso de la entrega (entregar no avisa: ya lo tiene en la mano). */
+export function deliveryNoticeKind(step: DeliveryStep): OutboxKind | null {
+  if (step === "ON_THE_WAY") return "CUSTOMER_ON_THE_WAY";
+  if (step === "ARRIVED") return "CUSTOMER_ARRIVED";
+  return null;
 }
 
 export const phoneDigits = (phone: string) => phone.replace(/\D/g, "");
@@ -88,7 +131,9 @@ type StoreMessage = { kind: OutboxKind; status: OutboxStatus; partsSent: number 
  * mensaje, en pedidos largos) y aún no se le dijo que no lo prepare (al vencer ya recibió ese aviso).
  * La usan la cancelación y el texto de confirmación del panel, para que digan lo mismo.
  */
-export function storeNeedsCancelNotice(messages: readonly StoreMessage[]) {
+export function storeNeedsCancelNotice(messages: readonly StoreMessage[], status: OrderStatus) {
+  // Si el repartidor ya lo retiró, el comercio ya cumplió: "no lo prepares" solo lo confundiría.
+  if (pickedUpByCourier(status)) return false;
   const contacted = messages.some((m) => m.kind === "STORE_REQUEST" && (m.status === "SENT" || m.partsSent > 0));
   const alreadyTold = messages.some((m) => m.kind === "STORE_CANCELLED" || m.kind === "STORE_LATE_RESPONSE");
   return contacted && !alreadyTold;

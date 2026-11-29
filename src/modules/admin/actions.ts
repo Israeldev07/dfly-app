@@ -6,6 +6,7 @@ import { prisma } from "@/lib/db";
 import { Prisma } from "@/generated/prisma/client";
 import { deleteImage, ImageUploadError, uploadImage, type ImageFolder } from "@/lib/storage";
 import {
+  deliveryStepSchema,
   idSchema,
   optionGroupsErrorMessage,
   optionGroupsSchema,
@@ -16,6 +17,7 @@ import {
 import { assertAdmin } from "@/modules/identity/session";
 import { dispatchOrderMessages } from "@/modules/ordering/dispatch";
 import { cancelOrderByAdmin } from "@/modules/ordering/cancel";
+import { advanceDelivery, renewCourierLink } from "@/modules/ordering/delivery";
 import { rejectCancellationRequest } from "@/modules/ordering/cancel-requests";
 import { phoneDigits } from "@/modules/ordering/domain";
 import { redirectUnsentStoreRequests } from "@/modules/ordering/store-contact";
@@ -85,6 +87,38 @@ export async function rejectCancelRequestAction(_prev: AdminFormState, formData:
   }
   after(() => dispatchOrderMessages({ orderId: orderId.data }));
   refresh();
+  return { ok: true };
+}
+
+const DELIVERY_ERRORS = {
+  "not-found": "Este pedido ya no existe.",
+  "not-allowed": "Ese paso ya no aplica a este pedido.",
+  "changed-meanwhile": "El pedido cambió de estado mientras tanto. Revisa y vuelve a intentar.",
+} as const;
+
+/** En camino → ya llegó → entregado. Los avisos al cliente salen por el outbox. */
+export async function advanceDeliveryAction(_prev: AdminFormState, formData: FormData): Promise<AdminFormState> {
+  await assertAdmin();
+  const parsed = deliveryStepSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: "Paso de entrega inválido." };
+  const { orderId, from, step } = parsed.data;
+
+  const result = await advanceDelivery(orderId, from, step);
+  refresh();
+  if (result !== "advanced") return { error: DELIVERY_ERRORS[result] };
+  after(() => dispatchOrderMessages({ orderId }));
+  return { ok: true };
+}
+
+/** Invalida el enlace del repartidor y genera otro (se reenvió, o cambió el repartidor). */
+export async function renewCourierLinkAction(_prev: AdminFormState, formData: FormData): Promise<AdminFormState> {
+  await assertAdmin();
+  const orderId = idSchema.safeParse(formData.get("orderId"));
+  if (!orderId.success) return { error: "Pedido inválido." };
+  const result = await renewCourierLink(orderId.data);
+  refresh();
+  if (result === "not-found") return { error: "Este pedido ya no existe." };
+  if (result === "not-in-delivery") return { error: "Este pedido ya no está en entrega." };
   return { ok: true };
 }
 

@@ -35,6 +35,11 @@ export type TemplateMessage = {
   quickReplies?: string[];
   /** Plantillas de autenticación: el código del botón "Copiar código" (botón tipo URL, índice 0). */
   otpCode?: string;
+  /**
+   * Botón con enlace (tipo URL, índice 0): lo que completa la URL fija de la plantilla. En los avisos de
+   * entrega es el código del pedido, así "Ver mi pedido" abre `/pedidos/<código>`.
+   */
+  linkSuffix?: string;
   /** Texto legible para logs, panel admin y el transporte de desarrollo. */
   preview: string;
 };
@@ -59,6 +64,8 @@ export const TEMPLATES = {
   adminCustomerCancelled: "pedido_cancelado_por_cliente_admin",
   adminCancelRequest: "solicitud_cancelacion_admin",
   customerCancelRejected: "cancelacion_rechazada_cliente",
+  customerOnTheWay: "pedido_en_camino_cliente",
+  customerArrived: "pedido_llego_cliente",
   /** Continuación de un pedido largo (al comercio o al dueño). Variables: código, "2/3", detalle. */
   orderDetailPart: "pedido_detalle_parte",
   /**
@@ -359,6 +366,29 @@ export function customerCancelRejectedMessage(publicCode: string, customerFirstN
     language: LANG,
     bodyParams: params,
     preview: `Hola ${params[0]}, no pudimos cancelar tu pedido #${params[1]} en ${params[2]}: el comercio ya lo está preparando. Escríbenos si tienes dudas.`,
+  };
+}
+
+/**
+ * Al cliente en cada paso de la entrega, con el botón "Ver mi pedido". `arrived`: el repartidor ya está
+ * en la puerta y el cliente debe salir a recibirlo.
+ */
+export function customerDeliveryMessage(
+  step: "ON_THE_WAY" | "ARRIVED",
+  publicCode: string,
+  customerFirstName: string,
+  storeName: string,
+): OutgoingMessage {
+  const params = [customerFirstName, publicCode, storeName].map(toParam);
+  const onTheWay = step === "ON_THE_WAY";
+  return {
+    template: onTheWay ? TEMPLATES.customerOnTheWay : TEMPLATES.customerArrived,
+    language: LANG,
+    bodyParams: params,
+    linkSuffix: publicCode,
+    preview: onTheWay
+      ? `Hola ${params[0]}, tu pedido #${params[1]} de ${params[2]} ya va en camino. [Ver mi pedido]`
+      : `Hola ${params[0]}, tu pedido #${params[1]} de ${params[2]} llegó. Sal a recibirlo. [Ver mi pedido]`,
   };
 }
 

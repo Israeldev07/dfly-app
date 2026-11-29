@@ -20,11 +20,19 @@ export type TemplateDefinition = {
   example: string[];
   /** Textos de los botones quick reply, en el orden de `quickReplies`. */
   quickReplies?: string[];
+  /** Botón con enlace. `url` termina en `{{1}}`, que completa `linkSuffix` del mensaje. */
+  urlButton?: { text: string; url: string; example: string };
   /** Solo autenticación: minutos de validez del código (pie de la plantilla). */
   codeExpirationMinutes?: number;
 };
 
 export const TEMPLATE_LANGUAGE = "es";
+
+/**
+ * Dominio de los botones con enlace. Meta guarda la URL al aprobar la plantilla, así que no depende de
+ * `APP_URL`: si cambia el dominio, hay que editar la plantilla en Meta.
+ */
+export const TEMPLATE_SITE_URL = "https://dflyec.com";
 
 export const TEMPLATE_DEFINITIONS: TemplateDefinition[] = [
   {
@@ -134,6 +142,20 @@ export const TEMPLATE_DEFINITIONS: TemplateDefinition[] = [
     example: ["María", "A7K2Q", "La Casa del Sabor"],
   },
   {
+    name: TEMPLATES.customerOnTheWay,
+    category: "UTILITY",
+    body: "Hola {{1}}, tu pedido #{{2}} de {{3}} ya va en camino. Te avisaremos cuando llegue.",
+    example: ["María", "A7K2Q", "La Casa del Sabor"],
+    urlButton: { text: "Ver mi pedido", url: `${TEMPLATE_SITE_URL}/pedidos/{{1}}`, example: "A7K2Q" },
+  },
+  {
+    name: TEMPLATES.customerArrived,
+    category: "UTILITY",
+    body: "Hola {{1}}, tu pedido #{{2}} de {{3}} ya llegó. Por favor, sal a recibirlo.",
+    example: ["María", "A7K2Q", "La Casa del Sabor"],
+    urlButton: { text: "Ver mi pedido", url: `${TEMPLATE_SITE_URL}/pedidos/{{1}}`, example: "A7K2Q" },
+  },
+  {
     // Meta arma el cuerpo: "{{1}} es tu código de verificación. Por tu seguridad, no lo compartas."
     name: TEMPLATES.authCode,
     category: "AUTHENTICATION",
@@ -169,6 +191,11 @@ export function templateProblems(t: TemplateDefinition): string[] {
     problems.push(`el texto fijo pasa de ${TEMPLATE_FIXED_TEXT_MAX} caracteres`);
   }
   if ((t.quickReplies ?? []).some((b) => b.length > 25)) problems.push("un botón pasa de 25 caracteres");
+  if (t.quickReplies && t.urlButton) problems.push("no mezclar botones quick reply y de enlace");
+  if (t.urlButton) {
+    if (t.urlButton.text.length > 25) problems.push("un botón pasa de 25 caracteres");
+    if (!/^https:\/\/[^{}]+\{\{1\}\}$/.test(t.urlButton.url)) problems.push("la URL del botón debe terminar en {{1}}");
+  }
   return problems;
 }
 
@@ -195,6 +222,14 @@ export function toGraphPayload(t: TemplateDefinition) {
       { type: "BODY", text: t.body, example: { body_text: [t.example] } },
       ...(t.quickReplies
         ? [{ type: "BUTTONS", buttons: t.quickReplies.map((text) => ({ type: "QUICK_REPLY", text })) }]
+        : []),
+      ...(t.urlButton
+        ? [
+            {
+              type: "BUTTONS",
+              buttons: [{ type: "URL", text: t.urlButton.text, url: t.urlButton.url, example: [t.urlButton.url.replace("{{1}}", t.urlButton.example)] }],
+            },
+          ]
         : []),
     ],
   };

@@ -28,6 +28,8 @@ const samples: m.OutgoingMessage[] = [
   m.adminCancelRequestMessage("A7K2Q", "La Casa", "María", "Error"),
   m.customerCancelRejectedMessage("A7K2Q", "María", "La Casa"),
   m.authCodeMessage("123456"),
+  m.customerDeliveryMessage("ON_THE_WAY", "A7K2Q", "María", "La Casa"),
+  m.customerDeliveryMessage("ARRIVED", "A7K2Q", "María", "La Casa"),
   ...m.messageParts(m.storeRequestMessage({ ...store, items: Array(80).fill({ name: "Pizza grande", quantity: 2 }) }, { accept: "a", reject: "r" })).slice(1, 2),
 ];
 
@@ -47,5 +49,12 @@ describe("plantillas de Meta", () => {
     if (def.category === "AUTHENTICATION") return expect(s.otpCode).toBeTruthy();
     expect(s.bodyParams).toHaveLength(bodyVariables(def.body).length);
     expect(s.quickReplies?.length ?? 0).toBe(def.quickReplies?.length ?? 0);
+    expect(Boolean(s.linkSuffix)).toBe(Boolean(def.urlButton));
+  });
+
+  it("el botón con enlace de los avisos de entrega abre la página del pedido", () => {
+    const def = TEMPLATE_DEFINITIONS.find((t) => t.name === m.TEMPLATES.customerArrived)!;
+    const msg = m.customerDeliveryMessage("ARRIVED", "A7K2Q", "María", "La Casa");
+    expect(def.urlButton!.url.replace("{{1}}", msg.linkSuffix!)).toBe("https://dflyec.com/pedidos/A7K2Q");
   });
 });

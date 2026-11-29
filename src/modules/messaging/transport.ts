@@ -27,6 +27,10 @@ class CloudApiTransport implements WhatsAppTransport {
       ...(message.otpCode
         ? [{ type: "button", sub_type: "url", index: "0", parameters: [{ type: "text", text: message.otpCode }] }]
         : []),
+      // Botón "Ver mi pedido": la plantilla tiene la URL fija y aquí va solo lo que la completa.
+      ...(message.linkSuffix
+        ? [{ type: "button", sub_type: "url", index: "0", parameters: [{ type: "text", text: message.linkSuffix }] }]
+        : []),
     ];
 
     const res = await fetch(`https://graph.facebook.com/${this.version}/${this.phoneNumberId}/messages`, {

@@ -12,7 +12,9 @@ const wabaId = process.env.WHATSAPP_BUSINESS_ACCOUNT_ID;
 const version = process.env.WHATSAPP_API_VERSION || "v25.0";
 const create = process.argv.includes("--create");
 
-type GraphError = { error?: { message?: string; error_user_msg?: string } };
+type GraphError = {
+  error?: { message?: string; error_user_title?: string; error_user_msg?: string; code?: number; error_subcode?: number };
+};
 type Existing = { name: string; language: string; status: string; category: string; rejected_reason?: string };
 
 async function graph<T>(path: string, init?: RequestInit): Promise<T> {
@@ -21,7 +23,12 @@ async function graph<T>(path: string, init?: RequestInit): Promise<T> {
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
   });
   const data = (await res.json().catch(() => ({}))) as T & GraphError;
-  if (!res.ok) throw new Error(data.error?.error_user_msg || data.error?.message || `HTTP ${res.status}`);
+  if (!res.ok) {
+    const err = data.error;
+    const text = [err?.error_user_title, err?.error_user_msg || err?.message].filter(Boolean).join(": ") || `HTTP ${res.status}`;
+    // El código y subcódigo de Meta son los que permiten buscar la causa en su documentación.
+    throw new Error(err?.code ? `${text} [code ${err.code}${err.error_subcode ? `/${err.error_subcode}` : ""}]` : text);
+  }
   return data;
 }
 

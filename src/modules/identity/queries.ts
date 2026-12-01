@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma } from "@/lib/db";
 import { verificationStatus } from "./account-rules";
+import { INBOUND_TARGET } from "./inbound-phone";
 
 const VERIFICATION_SELECT = {
   email: true,
@@ -21,12 +22,14 @@ type VerificationRow = {
 
 function verificationView(user: VerificationRow) {
   const status = verificationStatus(user);
-  const pending = user.verificationCodes.find((c) => c.expiresAt > new Date());
+  // Un token de verificación por mensaje entrante no tiene número todavía: no hay nada que retomar.
+  const pending = user.verificationCodes.find((c) => c.expiresAt > new Date() && c.target !== INBOUND_TARGET);
   return {
     email: user.email,
     emailVerified: status.email,
     phone: user.phone,
     phoneVerified: status.phone,
+    phoneVerifiedAt: user.phoneVerifiedAt,
     verified: status.complete,
     pendingPhone: pending?.target ?? null,
   };

@@ -27,6 +27,8 @@ export const RATE_LIMITS = {
   "phone-code:user": { limit: 5, windowSec: 60 * 60 },
   "phone-code:phone": { limit: 3, windowSec: 60 * 60 },
   "phone-code:ip": { limit: 10, windowSec: 60 * 60 },
+  /** Mensajes con token de verificación que llegan por WhatsApp, por número que escribe: frena probar tokens al azar. */
+  "phone-inbound:from": { limit: 10, windowSec: 60 * 60, blockSec: 60 * 60 },
   /** Enlaces de recuperación: por correo (no inundar un buzón) y por IP (no barrer correos). */
   "password-reset:email": { limit: 3, windowSec: 60 * 60 },
   "password-reset:ip": { limit: 10, windowSec: 60 * 60 },

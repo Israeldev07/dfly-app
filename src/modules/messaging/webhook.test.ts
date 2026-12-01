@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { extractButtonTaps, isValidSignature } from "./webhook";
+import { extractButtonTaps, extractTextMessages, isValidSignature } from "./webhook";
 
 // Estructura real documentada por Meta para un toque en botón quick reply.
 const body = {
@@ -47,6 +47,17 @@ describe("extractButtonTaps", () => {
   it("tolera cuerpos vacíos o inesperados", () => {
     expect(extractButtonTaps(null, "1")).toEqual([]);
     expect(extractButtonTaps({ entry: [{}] }, "1")).toEqual([]);
+  });
+});
+
+describe("extractTextMessages", () => {
+  it("lee los mensajes de texto y descarta los botones", () => {
+    expect(extractTextMessages(body, "106540352242922")).toEqual([{ messageId: "wamid.TXT", from: "593990000002", text: "hola" }]);
+  });
+
+  it("ignora eventos de otro número y cuerpos inesperados", () => {
+    expect(extractTextMessages(body, "999")).toEqual([]);
+    expect(extractTextMessages(null, "1")).toEqual([]);
   });
 });
 

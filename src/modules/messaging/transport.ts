@@ -4,6 +4,8 @@ import type { OutgoingMessage } from "./messages";
 
 export interface WhatsAppTransport {
   send(to: string, message: OutgoingMessage): Promise<{ id: string }>;
+  /** Texto libre: solo vale como respuesta dentro de las 24 h desde el último mensaje del cliente. */
+  sendText(to: string, body: string): Promise<{ id: string }>;
 }
 
 /** WhatsApp Cloud API oficial (Meta). */
@@ -33,16 +35,24 @@ class CloudApiTransport implements WhatsAppTransport {
         : []),
     ];
 
+    return this.post({
+      messaging_product: "whatsapp",
+      recipient_type: "individual",
+      to,
+      type: "template",
+      template: { name: message.template, language: { code: message.language }, components },
+    });
+  }
+
+  async sendText(to: string, body: string) {
+    return this.post({ messaging_product: "whatsapp", recipient_type: "individual", to, type: "text", text: { body } });
+  }
+
+  private async post(payload: unknown) {
     const res = await fetch(`https://graph.facebook.com/${this.version}/${this.phoneNumberId}/messages`, {
       method: "POST",
       headers: { Authorization: `Bearer ${this.token}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        messaging_product: "whatsapp",
-        recipient_type: "individual",
-        to,
-        type: "template",
-        template: { name: message.template, language: { code: message.language }, components },
-      }),
+      body: JSON.stringify(payload),
       signal: AbortSignal.timeout(10_000),
     });
 
@@ -60,6 +70,11 @@ class CloudApiTransport implements WhatsAppTransport {
 class DevLogTransport implements WhatsAppTransport {
   async send(to: string, message: OutgoingMessage) {
     console.info(`[whatsapp:dev] → ${to} (${message.template})\n  ${message.preview}`);
+    return { id: `dev-${randomUUID()}` };
+  }
+
+  async sendText(to: string, body: string) {
+    console.info(`[whatsapp:dev] → ${to} (texto)\n  ${body}`);
     return { id: `dev-${randomUUID()}` };
   }
 }

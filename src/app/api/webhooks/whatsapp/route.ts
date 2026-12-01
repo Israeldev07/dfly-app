@@ -1,8 +1,18 @@
 import { after } from "next/server";
+import { extractInboundToken } from "@/modules/identity/inbound-phone";
+import { verifyPhoneFromWhatsApp, type InboundPhoneResult } from "@/modules/identity/phone-verification";
 import { parseActionPayload } from "@/modules/messaging/action-payload";
+import { replyText } from "@/modules/messaging/inbound-reply";
 import { dispatchOrderMessages } from "@/modules/ordering/dispatch";
-import { extractButtonTaps, isValidSignature } from "@/modules/messaging/webhook";
+import { extractButtonTaps, extractTextMessages, isValidSignature } from "@/modules/messaging/webhook";
 import { applyStoreResponse, StoreReplyTooEarlyError } from "@/modules/ordering/store-response";
+
+/** Respuesta al cliente tras su mensaje de verificación (texto libre: va dentro de su ventana de 24 h). */
+const INBOUND_REPLIES: Partial<Record<InboundPhoneResult, string>> = {
+  verified: "✅ Listo, tu número quedó verificado en Dfly. Vuelve a la página para continuar con tu pedido.",
+  unknown: "Ese código no es válido o ya venció. Genera uno nuevo en la página de Dfly y vuelve a enviarlo.",
+  "not-ecuador": "Por ahora Dfly solo acepta celulares de Ecuador (+593).",
+};
 
 /** Verificación del webhook que hace Meta al configurarlo. */
 export function GET(request: Request) {
@@ -59,6 +69,29 @@ export async function POST(request: Request) {
       }
       failed = true;
     }
+  }
+
+  // Verificación del celular: el cliente nos escribe un mensaje con su token (ver `identity/inbound-phone.ts`).
+  const replies: { to: string; body: string }[] = [];
+  for (const msg of extractTextMessages(body, process.env.WHATSAPP_PHONE_NUMBER_ID)) {
+    const token = extractInboundToken(msg.text);
+    if (!token) continue;
+    try {
+      const result = await verifyPhoneFromWhatsApp(token, msg.from, msg.messageId);
+      console.info(`[webhook] verificación de celular desde ${msg.from}: ${result}`);
+      const reply = INBOUND_REPLIES[result];
+      if (reply) replies.push({ to: msg.from, body: reply });
+    } catch (error) {
+      console.error(`[webhook] error al verificar el celular de ${msg.from}`, error);
+      failed = true;
+    }
+  }
+  if (replies.length > 0) {
+    after(async () => {
+      for (const { to, body: text } of replies) {
+        await replyText(to, text).catch((error) => console.error(`[webhook] no se pudo responder a ${to}`, error));
+      }
+    });
   }
 
   if (touchedOrders.size > 0) {

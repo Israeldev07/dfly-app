@@ -33,8 +33,8 @@ export default async function VerifyPage({ searchParams }: PageProps<"/verificar
             {v.verified
               ? "Ya puedes hacer tus pedidos. No tendrás que repetir esto."
               : v.emailVerified
-                ? "Tu correo ya está confirmado. Falta tu celular: te enviaremos un código por WhatsApp. Se hace una sola vez."
-                : "Te pedimos dos códigos, uno por correo y otro por WhatsApp, para asegurarnos de que tus datos son correctos. Se hace una sola vez."}
+                ? "Tu correo ya está confirmado. Falta confirmar tu celular por WhatsApp. Se hace una sola vez."
+                : "Confirmamos tu correo y tu celular (por WhatsApp) para asegurarnos de que tus datos son correctos. Se hace una sola vez."}
           </p>
         </div>
 
@@ -64,7 +64,7 @@ export default async function VerifyPage({ searchParams }: PageProps<"/verificar
               >
                 Hacerlo después
               </Link>
-              <p className="text-[13.5px] text-ink-soft">Puedes ver los comercios, pero para pedir necesitas los dos códigos.</p>
+              <p className="text-[13.5px] text-ink-soft">Puedes ver los comercios, pero para pedir necesitas confirmar los dos.</p>
             </>
           )}
         </div>

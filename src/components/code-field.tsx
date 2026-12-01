@@ -29,10 +29,20 @@ export function CodeField({ id, error, hint }: { id: string; error?: string; hin
   );
 }
 
-export function LinkButton({ children, onClick, disabled }: { children: ReactNode; onClick: () => void; disabled?: boolean }) {
+export function LinkButton({
+  children,
+  onClick,
+  disabled,
+  type = "button",
+}: {
+  children: ReactNode;
+  onClick?: () => void;
+  disabled?: boolean;
+  type?: "button" | "submit";
+}) {
   return (
     <button
-      type="button"
+      type={type}
       onClick={onClick}
       disabled={disabled}
       className="min-h-11 text-[14px] font-semibold text-brand underline underline-offset-2 hover:text-brand-deep disabled:opacity-60"

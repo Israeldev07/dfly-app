@@ -51,3 +51,16 @@ export function extractButtonTaps(body: unknown, phoneNumberId: string | undefin
   }
   return taps;
 }
+
+export type TextMessage = { messageId: string; from: string; text: string };
+
+/** Mensajes de texto escritos por alguien a nuestro número (no pulsaciones de botones). */
+export function extractTextMessages(body: unknown, phoneNumberId: string | undefined): TextMessage[] {
+  const texts: TextMessage[] = [];
+  for (const msg of inboundMessages(body, phoneNumberId)) {
+    if (msg.type === "text" && msg.id && msg.from && msg.text?.body) {
+      texts.push({ messageId: msg.id, from: msg.from, text: msg.text.body });
+    }
+  }
+  return texts;
+}

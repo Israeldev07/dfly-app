@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* Páginas con el fondo de login (`AuthBackdrop` marca su <main> con `data-auth-backdrop`): barra de arriba
+   negra y sin pie de página. Con CSS y no en React para que se vea así desde el primer render. */
+@custom-variant auth-page (body:has([data-auth-backdrop]) &);
+
 @theme {
   /* Paleta Dfly */
   --color-paper: #f2f2f2;

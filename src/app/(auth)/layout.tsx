@@ -1,6 +1,10 @@
+import type { Viewport } from "next";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { AuthBackdrop } from "@/components/auth-backdrop";
+
+/** Barra del navegador del celular negra, igual que la barra de arriba de estas páginas. */
+export const viewport: Viewport = { themeColor: "#000000" };
 
 export default async function AuthLayout({ children }: LayoutProps<"/">) {
   // Aquí y no en el proxy: `auth()` comprueba en la base de datos que la sesión no se haya anulado.

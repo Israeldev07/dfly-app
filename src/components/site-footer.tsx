@@ -3,7 +3,7 @@ import { LEGAL } from "@/components/legal-page";
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-line bg-surface">
+    <footer className="border-t border-line bg-surface auth-page:hidden">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 py-8 text-[14px] text-ink-soft sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <div className="flex flex-col gap-1">
           <span className="font-display text-[18px] tracking-[-0.03em] text-brand">{LEGAL.brand}</span>

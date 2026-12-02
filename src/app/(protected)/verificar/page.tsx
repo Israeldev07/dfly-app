@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
@@ -10,6 +10,8 @@ import { getVerification } from "@/modules/identity/queries";
 import { requireUser } from "@/modules/identity/session";
 
 export const metadata: Metadata = { title: "Verifica tu cuenta" };
+/** Mismo fondo que login: barra del navegador del celular negra. */
+export const viewport: Viewport = { themeColor: "#000000" };
 
 /**
  * Se llega aquí al registrarse (el correo ya quedó verificado con el código del registro). Se confirma

@@ -1,4 +1,8 @@
+import type { Viewport } from "next";
 import { AuthBackdrop } from "@/components/auth-backdrop";
+
+/** Barra del navegador del celular negra, igual que la barra de arriba de estas páginas. */
+export const viewport: Viewport = { themeColor: "#000000" };
 
 /**
  * Mismo marco que login y registro, pero sin redirigir con la sesión iniciada: quien abre el enlace de

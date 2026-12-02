@@ -52,13 +52,13 @@ export function ProfileMenu({ user }: Props) {
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen(!open)}
-        className="flex min-h-11 items-center gap-2 rounded-control px-3.5 text-[14px] font-medium text-ink transition-colors duration-150 hover:bg-ink/[0.06] aria-expanded:bg-ink/[0.06]"
+        className="flex min-h-11 items-center gap-2 rounded-control px-3.5 text-[14px] font-medium text-ink transition-colors duration-150 hover:bg-ink/[0.06] aria-expanded:bg-ink/[0.06] auth-page:text-paper auth-page:hover:bg-paper/10 auth-page:aria-expanded:bg-paper/10"
       >
         <UserRound aria-hidden className="size-[18px]" strokeWidth={1.75} />
         <span>Mi perfil</span>
         <ChevronDown
           aria-hidden
-          className={`size-4 text-ink/50 transition-transform duration-200 ease-(--ease-out) ${open ? "rotate-180" : ""}`}
+          className={`size-4 text-ink/50 auth-page:text-paper/60 transition-transform duration-200 ease-(--ease-out) ${open ? "rotate-180" : ""}`}
           strokeWidth={2}
         />
       </button>

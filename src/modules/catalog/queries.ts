@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { prisma } from "@/lib/db";
 import type { StoreCategory } from "@/generated/prisma/enums";
+import { ACTIVE_CATEGORY_VALUES } from "./categories";
 
 // Campos públicos de un comercio. `whatsappPhone` NUNCA se selecciona aquí.
 const publicStoreSelect = {
@@ -31,7 +32,11 @@ export const optionGroupsSelect = {
 /** Comercios visibles en el listado: activos y con al menos un producto disponible para pedir. */
 export async function listStores(category?: StoreCategory) {
   return prisma.store.findMany({
-    where: { isActive: true, products: { some: { isAvailable: true } }, ...(category ? { category } : {}) },
+    where: {
+      isActive: true,
+      products: { some: { isAvailable: true } },
+      category: category ?? { in: ACTIVE_CATEGORY_VALUES },
+    },
     select: publicStoreSelect,
     orderBy: [{ etaMinutes: "asc" }, { name: "asc" }],
   });
@@ -40,7 +45,7 @@ export async function listStores(category?: StoreCategory) {
 /** Con `cache`: `generateMetadata` y la página la piden en la misma petición y se consulta una vez. */
 export const getStoreWithProducts = cache(async (slug: string) => {
   return prisma.store.findFirst({
-    where: { slug, isActive: true },
+    where: { slug, isActive: true, category: { in: ACTIVE_CATEGORY_VALUES } },
     select: {
       ...publicStoreSelect,
       products: {

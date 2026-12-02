@@ -14,6 +14,7 @@ import {
   storeSchema,
   type StoreInput,
 } from "@/lib/validations/admin";
+import { isRetiredCategory } from "@/modules/catalog/categories";
 import { assertAdmin } from "@/modules/identity/session";
 import { dispatchOrderMessages } from "@/modules/ordering/dispatch";
 import { cancelOrderByAdmin } from "@/modules/ordering/cancel";
@@ -152,14 +153,20 @@ export async function saveStoreAction(_prev: AdminFormState, formData: FormData)
   const values = formValues(formData);
   const parsed = storeSchema.safeParse(values);
   if (!parsed.success) return { fieldErrors: fieldErrorsFrom(parsed.error.issues), values };
+  const retiredError = { fieldErrors: { category: "Esta categoría ya no se ofrece. Elige otra." }, values };
 
   const rawStoreId = formData.get("storeId");
   if (typeof rawStoreId === "string" && rawStoreId) {
     const editingId = idSchema.safeParse(rawStoreId);
     if (!editingId.success) return { error: STORE_GONE, values };
     const id = editingId.data;
-    const previous = await prisma.store.findUnique({ where: { id }, select: { imageUrl: true, whatsappPhone: true } });
+    const previous = await prisma.store.findUnique({
+      where: { id },
+      select: { imageUrl: true, whatsappPhone: true, category: true },
+    });
     if (!previous) return { error: STORE_GONE, values };
+    // Una categoría retirada solo se conserva; no se le asigna a un comercio que tenía otra.
+    if (isRetiredCategory(parsed.data.category) && previous.category !== parsed.data.category) return retiredError;
 
     const image = await imageFromForm(formData, "stores", previous.imageUrl);
     if ("error" in image) return { fieldErrors: { image: image.error }, values };
@@ -179,6 +186,7 @@ export async function saveStoreAction(_prev: AdminFormState, formData: FormData)
     return { ok: true, values };
   }
 
+  if (isRetiredCategory(parsed.data.category)) return retiredError;
   const image = await imageFromForm(formData, "stores", null);
   if ("error" in image) return { fieldErrors: { image: image.error }, values };
   const created = await keepingUploadOnSuccess(image, () => createStoreWithUniqueSlug({ ...parsed.data, imageUrl: image.url }));

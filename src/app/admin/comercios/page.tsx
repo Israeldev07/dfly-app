@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 import { StatusLabel } from "@/components/admin/status";
 import { ToggleButton } from "@/components/admin/toggle-button";
-import { categoryLabel } from "@/modules/catalog/categories";
+import { categoryLabel, isRetiredCategory } from "@/modules/catalog/categories";
 import { toggleStoreActiveAction } from "@/modules/admin/actions";
 import { listAdminStores } from "@/modules/admin/queries";
 import { requireAdmin } from "@/modules/identity/session";
@@ -45,9 +45,10 @@ export default async function AdminStoresPage() {
                   {s._count.products === 1 ? "1 producto" : `${s._count.products} productos`}
                 </span>
               </Link>
+              {/* Con categoría retirada el cliente no lo ve aunque esté activo. */}
               <StatusLabel
-                label={s.isActive ? "Visible" : "Oculto"}
-                tone={s.isActive ? "ok" : "muted"}
+                label={isRetiredCategory(s.category) ? "Oculto (categoría retirada)" : s.isActive ? "Visible" : "Oculto"}
+                tone={s.isActive && !isRetiredCategory(s.category) ? "ok" : "muted"}
                 className="hidden sm:inline-flex"
               />
               <form action={toggleStoreActiveAction}>

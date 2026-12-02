@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { CheckboxField, Field, FormError, SelectField, SubmitButton, TextareaField } from "@/components/forms";
-import { CATEGORIES } from "@/modules/catalog/categories";
+import { CATEGORIES, RETIRED_CATEGORIES } from "@/modules/catalog/categories";
 import { saveStoreAction, type AdminFormState } from "@/modules/admin/actions";
 import { ImageField } from "./image-field";
 import { useRedirectAfterSave } from "./use-redirect-after-save";
@@ -67,7 +67,12 @@ export function StoreForm({ storeId, initial = EMPTY }: { storeId?: string; init
           name="category"
           defaultValue={v.category}
           error={fe.category}
-          options={[{ value: "", label: "Elige una categoría" }, ...CATEGORIES.map((c) => ({ value: c.value, label: c.label }))]}
+          options={[
+            { value: "", label: "Elige una categoría" },
+            ...CATEGORIES.map((c) => ({ value: c.value, label: c.label })),
+            // Una categoría retirada solo aparece en el comercio que ya la tiene, para poder editarlo sin cambiarla.
+            ...RETIRED_CATEGORIES.filter((c) => c.value === initial.category).map((c) => ({ value: c.value, label: c.label })),
+          ]}
         />
         <Field label="Barrio o sector" name="sector" defaultValue={v.sector} placeholder="Ej. Centro" required error={fe.sector} />
       </div>

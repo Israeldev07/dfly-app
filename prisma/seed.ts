@@ -73,21 +73,6 @@ const stores = [
       { name: "Aguardiente 750 ml", priceCents: 800 },
     ],
   },
-  {
-    slug: "mascotas-imbabura",
-    name: "Mascotas Imbabura",
-    description: "Alimento y cuidado para perros y gatos.",
-    category: StoreCategory.PETS,
-    city: "Otavalo",
-    sector: "Centro",
-    etaMinutes: 30,
-    whatsappPhone: "+593990000005",
-    products: [
-      { name: "Balanceado para perro adulto 2 kg", priceCents: 850 },
-      { name: "Balanceado para gato 1.5 kg", priceCents: 780 },
-      { name: "Arena para gato 4 kg", priceCents: 500 },
-    ],
-  },
 ];
 
 /**

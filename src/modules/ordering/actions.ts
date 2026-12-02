@@ -10,6 +10,7 @@ import { consumeRateLimit } from "@/lib/rate-limit";
 import { retryAfterLabel } from "@/lib/rate-limit-rules";
 import { formatUsd } from "@/lib/money";
 import { priceSelection, type ProductWithOptions } from "@/modules/catalog/options";
+import { ACTIVE_CATEGORY_VALUES } from "@/modules/catalog/categories";
 import { optionGroupsSelect } from "@/modules/catalog/queries";
 import {
   adminNewOrderMessage,
@@ -39,7 +40,12 @@ const KEPT_FIELDS = ["addressLine", "sector", "reference", "notes", "paymentMeth
 /** Productos disponibles (con precio y opciones de la BD) de un comercio activo. */
 function availableProducts(storeId: string, productIds: string[]): Promise<ProductWithOptions[]> {
   return prisma.product.findMany({
-    where: { storeId, isAvailable: true, store: { isActive: true }, id: { in: productIds } },
+    where: {
+      storeId,
+      isAvailable: true,
+      store: { isActive: true, category: { in: ACTIVE_CATEGORY_VALUES } },
+      id: { in: productIds },
+    },
     select: { id: true, name: true, priceCents: true, optionGroups: optionGroupsSelect },
   });
 }
@@ -97,7 +103,7 @@ export async function createOrderAction(_prev: CheckoutState, formData: FormData
   const customerPhone = user.phone;
 
   const store = await prisma.store.findFirst({
-    where: { id: input.storeId, isActive: true },
+    where: { id: input.storeId, isActive: true, category: { in: ACTIVE_CATEGORY_VALUES } },
     select: { id: true, name: true, category: true, city: true, whatsappPhone: true },
   });
   if (!store) return { error: "Este comercio ya no está disponible.", values };

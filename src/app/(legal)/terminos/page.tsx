@@ -16,7 +16,7 @@ const sections: LegalSection[] = [
         <p>
           {LEGAL.brand} ({LEGAL.site}) es una plataforma de pedidos y delivery en Otavalo, operada por{" "}
           <strong>{LEGAL.owner}</strong>. A través de {LEGAL.brand} puedes pedir productos de restaurantes, market,
-          farmacia, bebidas y mascotas, y nosotros te los llevamos.
+          farmacia y bebidas, y nosotros te los llevamos.
         </p>
         <LegalContact />
       </>

@@ -13,6 +13,8 @@ const checkbox = z
 export const storeSchema = z.object({
   name: z.string().trim().min(2, "Escribe el nombre del comercio").max(80),
   description: optionalText(200),
+  // Incluye las retiradas (PETS) para poder editar los comercios que ya las tienen; `saveStoreAction`
+  // impide asignarlas a un comercio nuevo o que tenía otra.
   category: z.enum(["RESTAURANT", "MARKET", "PHARMACY", "LIQUOR", "PETS"], { error: "Elige una categoría" }),
   sector: z.string().trim().min(2, "Indica el barrio o sector").max(60),
   etaMinutes: z.coerce

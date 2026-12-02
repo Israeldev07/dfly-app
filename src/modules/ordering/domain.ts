@@ -59,7 +59,7 @@ export function pickedUpByCourier(status: OrderStatus) {
  * Pedido aceptado: la cancelación se solicita y la decide Dfly. Una vez que el repartidor lo retiró,
  * la comida preparada ya no se puede devolver, así que el cliente de un restaurante ya no puede
  * solicitarla (el admin conserva la opción para casos excepcionales). Lo de Market, Farmacia,
- * Bebidas y Mascotas sí se puede devolver: el cliente la solicita hasta la entrega.
+ * Bebidas sí se puede devolver: el cliente la solicita hasta la entrega.
  */
 export function customerCanRequestCancel(status: OrderStatus, category: StoreCategory) {
   if (status === "ACCEPTED") return true;

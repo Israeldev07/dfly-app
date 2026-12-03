@@ -1,5 +1,5 @@
 import "server-only";
-import type { OrderStatus } from "@/generated/prisma/enums";
+import type { OrderActor, OrderStatus } from "@/generated/prisma/enums";
 import { prisma } from "@/lib/db";
 import { customerDeliveryMessage } from "@/modules/messaging/messages";
 import { enqueue } from "@/modules/messaging/outbox";
@@ -11,17 +11,22 @@ import { transitionOrder } from "./transitions";
 export type AdvanceDeliveryResult = "advanced" | "not-found" | "not-allowed" | "changed-meanwhile";
 
 /**
- * El admin marca un paso de la entrega (en camino, ya llegó, entregado). `expected` es el estado que vio
- * en el panel: si cambió entre medias (otro admin, una cancelación), no se salta ningún paso. El aviso al
- * cliente se encola en la misma transacción que el cambio de estado.
+ * Marca un paso de la entrega (en camino, ya llegó, entregado): el admin desde el panel o el repartidor
+ * desde su enlace. `expected` es el estado que vio en pantalla: si cambió entre medias (el otro lo marcó,
+ * una cancelación), no se salta ningún paso y el cliente no recibe el aviso dos veces. El aviso al
+ * cliente se encola en la misma transacción que el cambio de estado. Con `courierLinkVersion`, el enlace
+ * debe seguir vigente (si Dfly generó uno nuevo, el anterior ya no mueve el pedido).
  */
 export async function advanceDelivery(
   orderId: string,
   expected: OrderStatus,
   step: DeliveryStep,
+  by: { actor: Extract<OrderActor, "ADMIN"> } | { actor: Extract<OrderActor, "COURIER">; courierLinkVersion: number } = {
+    actor: "ADMIN",
+  },
 ): Promise<AdvanceDeliveryResult> {
   const order = await prisma.order.findUnique({
-    where: { id: orderId },
+    where: by.actor === "COURIER" ? { id: orderId, courierLinkVersion: by.courierLinkVersion } : { id: orderId },
     select: { status: true, publicCode: true, customerName: true, customerPhone: true, store: { select: { name: true } } },
   });
   if (!order) return "not-found";
@@ -29,7 +34,7 @@ export async function advanceDelivery(
   if (!nextDeliverySteps(order.status).includes(step)) return "not-allowed";
 
   const changed = await prisma.$transaction(async (tx) => {
-    const ok = await transitionOrder(tx, orderId, expected, step, "ADMIN");
+    const ok = await transitionOrder(tx, orderId, expected, step, by.actor);
     if (!ok) return false;
     // Un aviso anterior que siga en cola o fallido ya no aplica ("va en camino" cuando ya llegó).
     if (step === "ARRIVED") await skipDeliveryNotices(tx, orderId, ["CUSTOMER_ON_THE_WAY"], "El pedido ya llegó");

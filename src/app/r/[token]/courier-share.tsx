@@ -8,6 +8,21 @@ import { OTAVALO_CENTER } from "@/modules/ordering/service-area";
 /** Cada cuánto se manda la posición a Dfly (el GPS puede avisar mucho más seguido). */
 const SEND_EVERY_MS = 15_000;
 
+/**
+ * Enlace que estaba compartiendo la ubicación. Si el navegador cerró la pestaña con la pantalla apagada
+ * (falta de memoria) y el repartidor la vuelve a abrir, se retoma sola sin volver a pulsar el botón.
+ */
+const SHARING_KEY = "dfly:courier-sharing";
+
+function rememberSharing(token: string | null) {
+  try {
+    if (token) localStorage.setItem(SHARING_KEY, token);
+    else localStorage.removeItem(SHARING_KEY);
+  } catch {
+    // Navegación privada sin almacenamiento: solo no se retoma sola.
+  }
+}
+
 type Status =
   | { kind: "idle" }
   | { kind: "starting" }
@@ -44,6 +59,27 @@ export function CourierShare({ token, home }: { token: string; home: MapPoint | 
 
   useEffect(() => stop, []);
 
+  // Retomar si este enlace ya compartía y el permiso sigue concedido (no aparece ningún aviso del navegador).
+  const startRef = useRef(start);
+  startRef.current = start;
+  useEffect(() => {
+    let wasSharing = false;
+    try {
+      wasSharing = localStorage.getItem(SHARING_KEY) === token;
+    } catch {}
+    if (!wasSharing || !navigator.permissions) return;
+    let cancelled = false;
+    navigator.permissions
+      .query({ name: "geolocation" })
+      .then((p) => {
+        if (!cancelled && p.state === "granted") startRef.current();
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [token]);
+
   // Al volver a la pestaña, el navegador suelta el Wake Lock: se vuelve a pedir.
   useEffect(() => {
     function onVisible() {
@@ -74,6 +110,7 @@ export function CourierShare({ token, home }: { token: string; home: MapPoint | 
       });
       if (res.status === 410 || res.status === 404) {
         stop();
+        rememberSharing(null);
         setStatus({ kind: "ended" });
         return;
       }
@@ -96,6 +133,7 @@ export function CourierShare({ token, home }: { token: string; home: MapPoint | 
     // Nunca dos vigilancias del GPS a la vez (p. ej. si se reintenta tras un error).
     stop();
     setStatus({ kind: "starting" });
+    rememberSharing(token);
     void keepAwake();
     watchRef.current = navigator.geolocation.watchPosition(
       (pos) => {
@@ -106,6 +144,7 @@ export function CourierShare({ token, home }: { token: string; home: MapPoint | 
       },
       (err) => {
         stop();
+        if (err.code === err.PERMISSION_DENIED) rememberSharing(null);
         setStatus({
           kind: "error",
           message:
@@ -148,6 +187,7 @@ export function CourierShare({ token, home }: { token: string; home: MapPoint | 
             type="button"
             onClick={() => {
               stop();
+              rememberSharing(null);
               setStatus({ kind: "idle" });
             }}
             className="inline-flex h-11 w-fit items-center gap-2 rounded-control px-4 text-[15px] font-semibold text-ink ring-1 ring-ink/20 hover:bg-ink/[0.05]"

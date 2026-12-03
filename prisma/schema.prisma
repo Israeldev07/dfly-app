@@ -258,6 +258,8 @@ enum OrderActor {
   STORE
   ADMIN
   SYSTEM
+  /** El repartidor, desde su enlace (`/r/<token>`). */
+  COURIER
 }
 
 model Order {

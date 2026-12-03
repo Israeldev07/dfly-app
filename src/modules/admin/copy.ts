@@ -57,6 +57,7 @@ export const ACTOR: Record<OrderActor, string> = {
   STORE: "Comercio",
   ADMIN: "Dfly",
   SYSTEM: "Sistema",
+  COURIER: "Repartidor",
 };
 
 export const PAYMENT: Record<"CASH" | "TRANSFER", string> = { CASH: "Efectivo", TRANSFER: "Transferencia" };

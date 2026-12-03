@@ -5,6 +5,7 @@ import { formatUsd } from "@/lib/money";
 import { parseCourierToken } from "@/modules/ordering/courier-link";
 import { getCourierOrder } from "@/modules/ordering/delivery";
 import { CourierShare } from "./courier-share";
+import { CourierSteps } from "./courier-steps";
 
 export const metadata: Metadata = {
   title: "Entrega",
@@ -15,8 +16,8 @@ export const metadata: Metadata = {
 };
 
 const STATUS_LINE = {
-  ACCEPTED: "El comercio está preparando el pedido.",
-  ON_THE_WAY: "En camino al cliente.",
+  ACCEPTED: "El comercio está preparando el pedido. Cuando lo retires, pulsa “Voy en camino”.",
+  ON_THE_WAY: "En camino al cliente. Al llegar, pulsa “Ya llegué” para que salga a recibirlo.",
   ARRIVED: "Dfly ya avisó al cliente que salga a recibirlo.",
 } as const;
 
@@ -51,6 +52,8 @@ export default async function CourierPage({ params }: PageProps<"/r/[token]">) {
         <h1 className="tabular font-display text-[34px] leading-none tracking-[-0.03em]">#{order.publicCode}</h1>
         <p className="text-[15px] text-ink/75">{STATUS_LINE[order.status]}</p>
       </div>
+
+      {order.status === "ARRIVED" ? null : <CourierSteps token={token} status={order.status} />}
 
       <CourierShare token={token} home={home} />
 

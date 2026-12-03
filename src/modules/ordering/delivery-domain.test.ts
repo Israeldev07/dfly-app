@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   canTransition,
+  courierNextStep,
   customerCanCancelNow,
   customerCanRequestCancel,
   deliveryNoticeKind,
@@ -78,5 +79,15 @@ describe("zona de entrega", () => {
     expect(inServiceArea(-0.1807, -78.4678)).toBe(false); // Quito
     expect(inServiceArea(0, 0)).toBe(false);
     expect(inServiceArea(Number.NaN, -78.26)).toBe(false);
+  });
+});
+
+describe("courierNextStep", () => {
+  it("el repartidor solo marca en camino y ya llegué; entregado queda para Dfly", () => {
+    expect(courierNextStep("ACCEPTED")).toBe("ON_THE_WAY");
+    expect(courierNextStep("ON_THE_WAY")).toBe("ARRIVED");
+    expect(courierNextStep("ARRIVED")).toBeNull();
+    expect(courierNextStep("DELIVERED")).toBeNull();
+    expect(courierNextStep("CANCELLED")).toBeNull();
   });
 });

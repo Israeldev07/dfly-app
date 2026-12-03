@@ -2,15 +2,15 @@ import type { ReactNode } from "react";
 
 /** Datos del responsable que muestran la política de privacidad, los términos y el pie de página. */
 export const LEGAL = {
-  owner: "Dilan Anderson Vega Perugachi",
+  owner: "AGENCIA AUREVA",
   brand: "Dfly",
-  address: "Calle Bolívar entre Quiroga, Otavalo, Imbabura, Ecuador",
+  address: "Calle Bolívar y Quiroga, Otavalo, Imbabura, Ecuador",
   email: "deliverydfly@gmail.com",
   whatsappLabel: "096 878 8068",
   whatsappUrl: "https://wa.me/593968788068",
   site: "https://dflyec.com",
-  updatedAt: "2026-11-26",
-  updatedAtLabel: "26 de noviembre de 2026",
+  updatedAt: "2026-12-02",
+  updatedAtLabel: "2 de diciembre de 2026",
 } as const;
 
 export type LegalSection = { id: string; title: string; body: ReactNode };

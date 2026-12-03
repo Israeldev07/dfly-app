@@ -21,7 +21,8 @@ export async function POST(request: Request) {
   if (!link) return Response.json({ error: "invalid" }, { status: 404 });
   const { orderId, version } = link;
 
-  const limit = await consumeRateLimit("courier-location:order", orderId);
+  // Por enlace, no por pedido: un enlace ya reemplazado no gasta el cupo del repartidor nuevo.
+  const limit = await consumeRateLimit("courier-location:order", `${orderId}:${version}`);
   if (!limit.ok) return Response.json({ error: "rate-limited" }, { status: 429 });
 
   const result = await saveCourierLocation(orderId, version, parsed.data.lat, parsed.data.lng);

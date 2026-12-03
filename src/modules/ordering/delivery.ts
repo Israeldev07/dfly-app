@@ -33,9 +33,18 @@ export async function advanceDelivery(
   if (order.status !== expected) return "changed-meanwhile";
   if (!nextDeliverySteps(order.status).includes(step)) return "not-allowed";
 
-  const changed = await prisma.$transaction(async (tx) => {
+  const outcome = await prisma.$transaction(async (tx): Promise<AdvanceDeliveryResult> => {
+    if (by.actor === "COURIER") {
+      // Vuelve a comprobar el enlace dentro de la transacción y bloquea la fila: si Dfly genera uno nuevo
+      // a la vez, o espera a que termine este paso o este paso ve el enlace ya reemplazado.
+      const { count } = await tx.order.updateMany({
+        where: { id: orderId, courierLinkVersion: by.courierLinkVersion },
+        data: { courierLinkVersion: by.courierLinkVersion },
+      });
+      if (count === 0) return "not-found";
+    }
     const ok = await transitionOrder(tx, orderId, expected, step, by.actor);
-    if (!ok) return false;
+    if (!ok) return "changed-meanwhile";
     // Un aviso anterior que siga en cola o fallido ya no aplica ("va en camino" cuando ya llegó).
     if (step === "ARRIVED") await skipDeliveryNotices(tx, orderId, ["CUSTOMER_ON_THE_WAY"], "El pedido ya llegó");
     if (step === "DELIVERED") {
@@ -58,9 +67,9 @@ export async function advanceDelivery(
         customerDeliveryMessage(step, order.publicCode, firstName, order.store.name),
       );
     }
-    return true;
+    return "advanced";
   });
-  return changed ? "advanced" : "changed-meanwhile";
+  return outcome;
 }
 
 export type CourierLocationResult = "saved" | "out-of-area" | "inactive";

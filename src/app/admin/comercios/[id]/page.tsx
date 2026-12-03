@@ -3,10 +3,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CheckCircle2, ExternalLink, Pencil, Plus } from "lucide-react";
+import { ConfirmDeleteButton } from "@/components/admin/confirm-delete-button";
 import { StoreForm } from "@/components/admin/store-form";
 import { ToggleButton } from "@/components/admin/toggle-button";
 import { formatUsd } from "@/lib/money";
-import { toggleProductAvailableAction } from "@/modules/admin/actions";
+import { deleteProductAction, toggleProductAvailableAction } from "@/modules/admin/actions";
 import { getAdminStore } from "@/modules/admin/queries";
 import { requireAdmin } from "@/modules/identity/session";
 
@@ -80,7 +81,7 @@ export default async function AdminStorePage({ params, searchParams }: PageProps
           ) : (
             <ul className="divide-y divide-line overflow-hidden rounded-surface bg-surface ring-1 ring-line">
               {store.products.map((p) => (
-                <li key={p.id} className={`flex items-center gap-3 px-4 py-3 sm:px-5 ${p.isAvailable ? "" : "bg-ink/[0.025]"}`}>
+                <li key={p.id} className={`flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:px-5 ${p.isAvailable ? "" : "bg-ink/[0.025]"}`}>
                   {p.imageUrl ? (
                     <Image src={p.imageUrl} alt="" width={44} height={44} sizes="44px" className="size-11 flex-none rounded-lg object-cover ring-1 ring-line" />
                   ) : null}
@@ -106,6 +107,13 @@ export default async function AdminStorePage({ params, searchParams }: PageProps
                     <input type="hidden" name="isAvailable" value={String(!p.isAvailable)} />
                     <ToggleButton pendingLabel="Guardando…">{p.isAvailable ? "Agotado" : "Disponible"}</ToggleButton>
                   </form>
+                  <ConfirmDeleteButton
+                    action={deleteProductAction}
+                    field="productId"
+                    id={p.id}
+                    itemName={p.name}
+                    question="¿Eliminar este producto?"
+                  />
                 </li>
               ))}
             </ul>

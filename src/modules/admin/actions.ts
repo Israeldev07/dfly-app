@@ -264,6 +264,42 @@ export async function toggleStoreActiveAction(formData: FormData) {
   refresh();
 }
 
+/**
+ * Elimina un comercio con sus productos y opciones (cascada) y borra sus fotos. Solo si nunca tuvo
+ * pedidos: borrarlo se llevaría el historial de ventas y los datos de esas entregas, así que en ese caso
+ * se pide ocultarlo.
+ */
+export async function deleteStoreAction(_prev: AdminFormState, formData: FormData): Promise<AdminFormState> {
+  await assertAdmin();
+  const id = idSchema.safeParse(formData.get("storeId"));
+  if (!id.success) return { error: "Comercio inválido." };
+
+  const store = await prisma.store.findUnique({
+    where: { id: id.data },
+    select: { imageUrl: true, products: { select: { imageUrl: true } }, _count: { select: { orders: true } } },
+  });
+  if (!store) {
+    refresh();
+    return { ok: true };
+  }
+  const hasOrdersError = {
+    error: "Este comercio tiene pedidos y eliminarlo borraría ese historial. Ocúltalo para que los clientes no lo vean.",
+  };
+  if (store._count.orders > 0) return hasOrdersError;
+
+  try {
+    await prisma.store.delete({ where: { id: id.data } });
+  } catch (error) {
+    // P2003: entró un pedido entre la consulta y el borrado. P2025: otro admin ya lo eliminó.
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2003") return hasOrdersError;
+    if (!(error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025")) throw error;
+  }
+  const images = [store.imageUrl, ...store.products.map((p) => p.imageUrl)];
+  after(() => Promise.all(images.map((url) => deleteImage(url))));
+  refresh();
+  return { ok: true };
+}
+
 // ───────────── Productos ─────────────
 
 export async function saveProductAction(_prev: AdminFormState, formData: FormData): Promise<AdminFormState> {
@@ -323,6 +359,41 @@ function savedProduct(storeId: string): AdminFormState {
   // La lista de productos del comercio debe verse ya con el cambio al volver.
   revalidatePath(storePath);
   return { ok: true, redirectTo: storePath };
+}
+
+/**
+ * Elimina un producto con sus acompañantes y su foto. Solo si nunca se pidió: los pedidos guardan el
+ * producto, así que en ese caso se pide marcarlo agotado. Si estaba en un carrito abierto, el checkout lo
+ * rechaza como cualquier producto que ya no existe.
+ */
+export async function deleteProductAction(_prev: AdminFormState, formData: FormData): Promise<AdminFormState> {
+  await assertAdmin();
+  const id = idSchema.safeParse(formData.get("productId"));
+  if (!id.success) return { error: "Producto inválido." };
+
+  const product = await prisma.product.findUnique({
+    where: { id: id.data },
+    select: { imageUrl: true, _count: { select: { orderItems: true } } },
+  });
+  if (!product) {
+    refresh();
+    return { ok: true };
+  }
+  const orderedError = {
+    error: "Este producto ya está en pedidos y eliminarlo borraría ese historial. Márcalo como agotado.",
+  };
+  if (product._count.orderItems > 0) return orderedError;
+
+  try {
+    await prisma.product.delete({ where: { id: id.data } });
+  } catch (error) {
+    // P2003: se pidió entre la consulta y el borrado. P2025: otro admin ya lo eliminó.
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2003") return orderedError;
+    if (!(error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025")) throw error;
+  }
+  after(() => deleteImage(product.imageUrl));
+  refresh();
+  return { ok: true };
 }
 
 export async function toggleProductAvailableAction(formData: FormData) {

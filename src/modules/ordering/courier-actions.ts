@@ -35,7 +35,8 @@ export async function courierStepAction(_prev: CourierStepState, formData: FormD
   const step = courierNextStep(parsed.data.from);
   if (!step) return { error: ERRORS["not-allowed"] };
 
-  const limit = await consumeRateLimit("courier-step:order", link.orderId);
+  // Por enlace, no por pedido: un enlace ya reemplazado no gasta el cupo del repartidor nuevo.
+  const limit = await consumeRateLimit("courier-step:order", `${link.orderId}:${link.version}`);
   if (!limit.ok) return { error: "Demasiados intentos. Espera unos minutos o escríbele a Dfly." };
 
   const result = await advanceDelivery(link.orderId, parsed.data.from, step, {

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Plus } from "lucide-react";
+import { ConfirmDeleteButton } from "@/components/admin/confirm-delete-button";
 import { StatusLabel } from "@/components/admin/status";
 import { ToggleButton } from "@/components/admin/toggle-button";
 import { categoryLabel, isRetiredCategory } from "@/modules/catalog/categories";
-import { toggleStoreActiveAction } from "@/modules/admin/actions";
+import { deleteStoreAction, toggleStoreActiveAction } from "@/modules/admin/actions";
 import { listAdminStores } from "@/modules/admin/queries";
 import { requireAdmin } from "@/modules/identity/session";
 
@@ -37,7 +38,7 @@ export default async function AdminStoresPage() {
       ) : (
         <ul className="divide-y divide-line overflow-hidden rounded-surface bg-surface ring-1 ring-line">
           {stores.map((s) => (
-            <li key={s.id} className="flex items-center gap-4 px-4 py-3.5 sm:px-5">
+            <li key={s.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3.5 sm:px-5">
               <Link href={`/admin/comercios/${s.id}`} className="group min-w-0 flex-1 text-ink no-underline">
                 <span className="block truncate text-[16px] font-semibold group-hover:underline">{s.name}</span>
                 <span className="block truncate text-[13.5px] text-ink-soft">
@@ -56,6 +57,13 @@ export default async function AdminStoresPage() {
                 <input type="hidden" name="isActive" value={String(!s.isActive)} />
                 <ToggleButton pendingLabel="Guardando…">{s.isActive ? "Ocultar" : "Mostrar"}</ToggleButton>
               </form>
+              <ConfirmDeleteButton
+                action={deleteStoreAction}
+                field="storeId"
+                id={s.id}
+                itemName={s.name}
+                question="¿Eliminar con sus productos?"
+              />
             </li>
           ))}
         </ul>

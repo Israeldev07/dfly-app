@@ -87,7 +87,6 @@ export function nextDeliverySteps(status: OrderStatus): DeliveryStep[] {
   return [];
 }
 
-/** Aviso por WhatsApp al cliente en cada paso de la entrega (entregar no avisa: ya lo tiene en la mano). */
 /**
  * Pasos que marca el repartidor desde su enlace: solo los que avisan al cliente. "Entregado" lo confirma
  * Dfly en el panel (cobro, problemas en la entrega).
@@ -98,6 +97,7 @@ export function courierNextStep(status: OrderStatus): "ON_THE_WAY" | "ARRIVED" |
   return null;
 }
 
+/** Aviso por WhatsApp al cliente en cada paso de la entrega (entregar no avisa: ya lo tiene en la mano). */
 export function deliveryNoticeKind(step: DeliveryStep): OutboxKind | null {
   if (step === "ON_THE_WAY") return "CUSTOMER_ON_THE_WAY";
   if (step === "ARRIVED") return "CUSTOMER_ARRIVED";

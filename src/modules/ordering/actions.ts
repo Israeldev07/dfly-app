@@ -231,6 +231,15 @@ export async function createOrderAction(_prev: CheckoutState, formData: FormData
     } catch (error) {
       // Choque del código corto (muy improbable): se reintenta con otro.
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") continue;
+      // El admin eliminó el comercio o un producto mientras se confirmaba: se pide revisar el carrito.
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2003") {
+        const still = await availableProducts(store.id, input.items.map((i) => i.productId));
+        return {
+          error: "Algunos productos ya no están disponibles. Revisa tu carrito.",
+          values,
+          quote: toQuote(store.id, still),
+        };
+      }
       throw error;
     }
   }

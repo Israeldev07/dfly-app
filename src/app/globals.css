@@ -194,6 +194,36 @@
     }
   }
 
+  /* Fila de comercios del inicio: desplazamiento continuo e infinito. La pista lleva la lista dos veces y
+     avanza la mitad de su ancho (una lista completa), así el salto al reiniciar no se ve. Velocidad
+     constante: `--marquee-duration` crece con el número de comercios. Animación CSS (compositor): no
+     se traba mientras la página carga. Se detiene al pasar el mouse, al enfocar una tarjeta con el
+     teclado o mientras se mantiene el dedo encima. */
+  .marquee-track {
+    animation: marquee var(--marquee-duration, 40s) linear infinite;
+  }
+  .marquee:focus-within .marquee-track,
+  .marquee:active .marquee-track {
+    animation-play-state: paused;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .marquee:hover .marquee-track {
+      animation-play-state: paused;
+    }
+  }
+  /* Con menos movimiento: sin animación; vuelve a ser una fila que se desliza a mano, sin la copia. */
+  @media (prefers-reduced-motion: reduce) {
+    .marquee {
+      overflow-x: auto;
+    }
+    .marquee-track {
+      animation: none;
+    }
+    .marquee-clone {
+      display: none;
+    }
+  }
+
   /* Barra superior: material translúcido; el contenido se ve pasar por debajo al desplazarse. */
   .site-chrome {
     background: rgb(242 242 242 / 0.78);
@@ -262,6 +292,12 @@
   from {
     opacity: 0;
     transform: translateY(14px);
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
   }
 }
 

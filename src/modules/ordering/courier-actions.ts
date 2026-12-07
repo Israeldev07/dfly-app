@@ -6,6 +6,7 @@ import { z } from "zod";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { parseCourierToken } from "./courier-link";
 import { advanceDelivery } from "./delivery";
+import { notifyOrderDelivered } from "./delivered-push";
 import { dispatchOrderMessages } from "./dispatch";
 import { courierNextStep } from "./domain";
 
@@ -13,19 +14,20 @@ export type CourierStepState = { ok?: boolean; error?: string };
 
 const schema = z.object({
   token: z.string().min(1).max(80),
-  from: z.enum(["ACCEPTED", "ON_THE_WAY"]),
+  from: z.enum(["ACCEPTED", "ON_THE_WAY", "ARRIVED"]),
 });
 
 const ERRORS = {
   "not-found": "Este enlace ya no está activo.",
   "not-allowed": "Ese paso ya no aplica a este pedido.",
   "changed-meanwhile": "Dfly ya actualizó el pedido. Revisa el estado arriba.",
+  "cancel-pending": "El cliente pidió cancelar este pedido. Llama a Dfly antes de entregarlo.",
 } as const;
 
 /**
- * "Voy en camino" / "Ya llegué" desde el enlace del repartidor (sin sesión: lo autoriza la firma del
- * enlace, vigente y con el pedido en entrega). El paso sale del estado que vio, nunca del formulario,
- * así que el repartidor no puede marcar "Entregado". El aviso al cliente sale por el outbox.
+ * "Voy en camino" / "Ya llegué" / "Entregado" desde el enlace del repartidor (sin sesión: lo autoriza la
+ * firma del enlace, vigente y con el pedido en entrega). El paso sale del estado que vio, nunca del
+ * formulario, así que no puede saltarse pasos. El aviso al cliente (si el paso lo lleva) sale por el outbox.
  */
 export async function courierStepAction(_prev: CourierStepState, formData: FormData): Promise<CourierStepState> {
   const parsed = schema.safeParse(Object.fromEntries(formData));
@@ -46,5 +48,6 @@ export async function courierStepAction(_prev: CourierStepState, formData: FormD
   refresh();
   if (result !== "advanced") return { error: ERRORS[result] };
   after(() => dispatchOrderMessages({ orderId: link.orderId }));
+  if (step === "DELIVERED") after(() => notifyOrderDelivered(link.orderId));
   return { ok: true };
 }

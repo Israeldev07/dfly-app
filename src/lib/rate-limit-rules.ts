@@ -34,8 +34,14 @@ export const RATE_LIMITS = {
   "password-reset:ip": { limit: 10, windowSec: 60 * 60 },
   /** Ubicación del repartidor: el enlace la envía cada ~15 s; el tope deja margen y frena abusos del enlace. */
   "courier-location:order": { limit: 40, windowSec: 5 * 60 },
-  /** Botones "Voy en camino"/"Ya llegué" del enlace: cada uno avisa al cliente, así que pocos intentos. */
+  /** Botones "Voy en camino"/"Ya llegué"/"Entregado" del enlace: no se deshacen y avisan al cliente, así que pocos intentos. */
   "courier-step:order": { limit: 10, windowSec: 5 * 60 },
+  /** "Usar mi ubicación" en el checkout consulta Nominatim (servicio gratuito con límites): pocas por cuenta. */
+  "geocode:user": { limit: 10, windowSec: 10 * 60 },
+  /** Nominatim pide como máximo 1 consulta por segundo para toda la aplicación: un solo cubo para todos. */
+  "geocode:global": { limit: 1, windowSec: 1 },
+  /** Guardar la suscripción a notificaciones push (al activarlas y al abrir un pedido ya suscrito). */
+  "push-subscribe:user": { limit: 20, windowSec: 60 * 60 },
 } as const satisfies Record<string, { limit: number; windowSec: number; blockSec?: number }>;
 
 export type RateLimitPolicy = keyof typeof RATE_LIMITS;

@@ -8,7 +8,7 @@ import { inServiceArea } from "./service-area";
 import { DELIVERY_NOTICE_KINDS, skipDeliveryNotices } from "./delivery-notices";
 import { transitionOrder } from "./transitions";
 
-export type AdvanceDeliveryResult = "advanced" | "not-found" | "not-allowed" | "changed-meanwhile";
+export type AdvanceDeliveryResult = "advanced" | "not-found" | "not-allowed" | "changed-meanwhile" | "cancel-pending";
 
 /**
  * Marca un paso de la entrega (en camino, ya llegó, entregado): el admin desde el panel o el repartidor
@@ -42,6 +42,11 @@ export async function advanceDelivery(
         data: { courierLinkVersion: by.courierLinkVersion },
       });
       if (count === 0) return "not-found";
+      // Con una solicitud de cancelación sin resolver, "Entregado" la cerraría como rechazada sin que Dfly
+      // decida: el repartidor debe llamar a Dfly. El admin sí puede entregar (ve la solicitud en el panel).
+      if (step === "DELIVERED" && (await tx.cancellationRequest.count({ where: { orderId, status: "PENDING" } }))) {
+        return "cancel-pending";
+      }
     }
     const ok = await transitionOrder(tx, orderId, expected, step, by.actor);
     if (!ok) return "changed-meanwhile";
@@ -107,13 +112,28 @@ export async function getCourierOrder(orderId: string, version: number) {
       deliveryLat: true,
       deliveryLng: true,
       courierLocatedAt: true,
+      cancellationRequest: { select: { status: true } },
       store: { select: { name: true, sector: true } },
       items: { select: { id: true, nameSnapshot: true, optionsSummary: true, quantity: true } },
     },
   });
   if (!order) return null;
-  const { status } = order;
-  return isDeliveryInProgress(status) ? { ...order, status } : null;
+  const { status, cancellationRequest, ...rest } = order;
+  // Solo si hay una solicitud pendiente, nunca el motivo que escribió el cliente.
+  const cancelRequested = cancellationRequest?.status === "PENDING";
+  return isDeliveryInProgress(status) ? { ...rest, status, cancelRequested } : null;
+}
+
+/**
+ * ¿Este enlace (vigente) es de un pedido ya entregado? Para que el repartidor vea "Entrega cerrada" tras
+ * pulsar "Entregado", en lugar de "enlace no activo". No devuelve ningún dato del pedido ni del cliente.
+ */
+export async function isCourierDeliveryClosed(orderId: string, version: number) {
+  const order = await prisma.order.findUnique({
+    where: { id: orderId, courierLinkVersion: version },
+    select: { status: true },
+  });
+  return order?.status === "DELIVERED";
 }
 
 export type NewCourierLinkResult = "renewed" | "not-found" | "not-in-delivery";

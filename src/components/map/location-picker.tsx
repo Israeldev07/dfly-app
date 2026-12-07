@@ -9,6 +9,8 @@ type Props = {
   /** Ubicación guardada de la última entrega, si la hay. */
   initial: MapPoint | null;
   error?: string;
+  /** Se llama con el punto que dio "Usar mi ubicación" (no al tocar el mapa). */
+  onLocated?: (point: MapPoint) => void;
 };
 
 const round = (n: number) => Math.round(n * 1e6) / 1e6;
@@ -17,7 +19,7 @@ const round = (n: number) => Math.round(n * 1e6) / 1e6;
  * Pin de entrega del checkout. Obligatorio: los campos ocultos quedan vacíos hasta que el cliente toca
  * el mapa, arrastra el pin o usa su ubicación, y el servidor rechaza el pedido sin ellos.
  */
-export function LocationPicker({ initial, error }: Props) {
+export function LocationPicker({ initial, error, onLocated }: Props) {
   const [point, setPoint] = useState<MapPoint | null>(initial);
   const [focus, setFocus] = useState<MapPoint | null>(null);
   const [locating, setLocating] = useState(false);
@@ -47,6 +49,7 @@ export function LocationPicker({ initial, error }: Props) {
         const p = { lat: round(pos.coords.latitude), lng: round(pos.coords.longitude) };
         setPoint(p);
         setFocus(p);
+        onLocated?.(p);
       },
       (err) => {
         setLocating(false);

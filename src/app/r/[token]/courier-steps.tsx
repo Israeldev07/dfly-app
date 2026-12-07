@@ -1,30 +1,41 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Bike, LoaderCircle, MapPinCheck } from "lucide-react";
+import { Bike, LoaderCircle, MapPinCheck, PackageCheck } from "lucide-react";
 import { courierStepAction, type CourierStepState } from "@/modules/ordering/courier-actions";
 
 const STEPS = {
   ACCEPTED: {
     label: "Voy en camino",
     confirm: "¿Ya retiraste el pedido? Le avisaremos al cliente que va en camino.",
+    yes: "Sí, avisar",
+    pending: "Avisando al cliente…",
     Icon: Bike,
   },
   ON_THE_WAY: {
     label: "Ya llegué",
     confirm: "¿Estás en la dirección del cliente? Le avisaremos que salga a recibirlo.",
+    yes: "Sí, avisar",
+    pending: "Avisando al cliente…",
     Icon: MapPinCheck,
+  },
+  ARRIVED: {
+    label: "Entregado",
+    confirm: "¿Ya le entregaste el pedido al cliente? Con esto se cierra la entrega.",
+    yes: "Sí, entregado",
+    pending: "Cerrando la entrega…",
+    Icon: PackageCheck,
   },
 } as const;
 
 /**
- * Botón del siguiente paso de la entrega para el repartidor. Pide confirmar antes de enviar, porque cada
- * paso manda un WhatsApp al cliente y no se puede deshacer (un toque sin querer con el celular en el bolsillo).
+ * Botón del siguiente paso de la entrega para el repartidor. Pide confirmar antes de enviar, porque ningún
+ * paso se puede deshacer (un toque sin querer con el celular en el bolsillo).
  */
 export function CourierSteps({ token, status }: { token: string; status: keyof typeof STEPS }) {
   const [state, action, pending] = useActionState<CourierStepState, FormData>(courierStepAction, {});
   const [confirming, setConfirming] = useState(false);
-  const { label, confirm, Icon } = STEPS[status];
+  const { label, confirm, yes, pending: pendingLabel, Icon } = STEPS[status];
 
   return (
     <form action={action} className="flex flex-col gap-2" onSubmit={() => setConfirming(false)}>
@@ -38,7 +49,7 @@ export function CourierSteps({ token, status }: { token: string; status: keyof t
               type="submit"
               className="press inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-control bg-store px-4 text-[16px] font-bold text-white hover:bg-store/90"
             >
-              Sí, avisar
+              {yes}
             </button>
             <button
               type="button"
@@ -61,7 +72,7 @@ export function CourierSteps({ token, status }: { token: string; status: keyof t
           ) : (
             <Icon aria-hidden className="size-5" strokeWidth={2} />
           )}
-          {pending ? "Avisando al cliente…" : label}
+          {pending ? pendingLabel : label}
         </button>
       )}
       {state.error ? (

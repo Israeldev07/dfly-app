@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useState } from "react";
-import { Banknote, Landmark, ShieldCheck } from "lucide-react";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { Banknote, Landmark, Plus, ShieldCheck } from "lucide-react";
 import { Field, FormError, SubmitButton } from "@/components/forms";
 import { LocationPicker } from "@/components/map/location-picker";
 import { formatUsd } from "@/lib/money";
 import { createOrderAction, quoteCartAction, type CheckoutState } from "@/modules/ordering/actions";
+import { streetFromLocationAction } from "@/modules/ordering/location-actions";
 import type { CartChange, CartQuote } from "@/modules/ordering/cart-sync";
 import { cartSummary, useCart, useCartHydrated } from "@/modules/ordering/cart-store";
 
@@ -31,6 +32,26 @@ export function CheckoutForm({ deliveryFeeCents, phoneVerified, emailVerified, d
   const lines = useCart((s) => s.lines);
   const setQuantity = useCart((s) => s.setQuantity);
   const [changes, setChanges] = useState<CartChange[]>([]);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  const autoFilledStreet = useRef<string | null>(null);
+
+  // "Usar mi ubicación" precarga la calle; el cliente la corrige o le añade el número si hace falta.
+  // Nunca pisa lo que escribió él (ni la dirección guardada de su último pedido): solo rellena un campo
+  // vacío o el que rellenamos antes, y no si lo editó mientras se buscaba la calle.
+  async function fillStreet(point: { lat: number; lng: number }) {
+    const field = () => {
+      const input = formRef.current?.elements.namedItem("addressLine");
+      return input instanceof HTMLInputElement ? input : null;
+    };
+    const before = field()?.value ?? "";
+    if (before.trim() !== "" && before !== autoFilledStreet.current) return;
+    const { street } = await streetFromLocationAction(point).catch(() => ({ street: null }));
+    const input = field();
+    if (!street || !input || input.value !== before) return;
+    input.value = street;
+    autoFilledStreet.current = street;
+  }
 
   // El carrito guarda el precio de cuando se agregó: se pone al día con la BD antes de mostrar el total.
   function applyQuote(quote: CartQuote) {
@@ -91,7 +112,7 @@ export function CheckoutForm({ deliveryFeeCents, phoneVerified, emailVerified, d
   const totalCents = subtotalCents + feeCents;
 
   return (
-    <form action={action} noValidate className="grid gap-8 lg:grid-cols-[1fr_380px] lg:items-start">
+    <form ref={formRef} action={action} noValidate className="grid gap-8 lg:grid-cols-[1fr_380px] lg:items-start">
       <input type="hidden" name="storeId" value={store.id} />
       <input type="hidden" name="items" value={items} />
       <input type="hidden" name="expectedTotalCents" value={totalCents} />
@@ -118,7 +139,7 @@ export function CheckoutForm({ deliveryFeeCents, phoneVerified, emailVerified, d
             required
             error={fe.sector}
           />
-          <LocationPicker initial={location} error={fe.lat ?? fe.lng} />
+          <LocationPicker initial={location} error={fe.lat ?? fe.lng} onLocated={fillStreet} />
           <Field
             label="Referencia (opcional)"
             name="reference"
@@ -180,53 +201,62 @@ export function CheckoutForm({ deliveryFeeCents, phoneVerified, emailVerified, d
         </fieldset>
       </div>
 
-      <aside className="flex flex-col gap-5 rounded-surface bg-surface p-5 shadow-lift ring-1 ring-line sm:p-7 lg:sticky lg:top-24">
-        <div>
-          <p className="text-[13px] font-medium text-ink-soft">Tu pedido en</p>
-          <p className="text-[19px] font-bold tracking-[-0.01em]">{store.name}</p>
-        </div>
-        <ul className="flex flex-col gap-3">
-          {lines.map((l) => (
-            <li key={l.key} className="flex items-start justify-between gap-3 text-[15px]">
-              <span className="min-w-0">
-                <span className="tabular font-semibold">{l.quantity} ×</span> {l.name}
-                {l.optionsSummary ? <span className="block text-[13px] text-ink-soft">{l.optionsSummary}</span> : null}
-                <button
-                  type="button"
-                  onClick={() => setQuantity(l.key, 0)}
-                  className="ml-2 text-[13px] font-medium text-brand underline hover:text-brand-deep"
-                >
-                  Quitar
-                </button>
-              </span>
-              <span className="tabular flex-none font-semibold">{formatUsd(l.priceCents * l.quantity)}</span>
-            </li>
-          ))}
-        </ul>
-        <dl className="flex flex-col gap-2 border-t border-line pt-4 text-[15px]">
-          <div className="flex justify-between">
-            <dt className="text-ink-soft">Productos</dt>
-            <dd className="tabular">{formatUsd(subtotalCents)}</dd>
+      <div className="flex flex-col gap-3 lg:sticky lg:top-24">
+        <Link
+          href={`/comercios/${store.slug}`}
+          className="press inline-flex h-12 items-center justify-center gap-2 rounded-control bg-surface px-5 text-[15px] font-semibold text-ink no-underline ring-1 ring-ink/20 hover:ring-ink/40"
+        >
+          <Plus aria-hidden className="size-[18px]" strokeWidth={2} />
+          Buscar más productos
+        </Link>
+        <aside className="flex flex-col gap-5 rounded-surface bg-surface p-5 shadow-lift ring-1 ring-line sm:p-7">
+          <div>
+            <p className="text-[13px] font-medium text-ink-soft">Tu pedido en</p>
+            <p className="text-[19px] font-bold tracking-[-0.01em]">{store.name}</p>
           </div>
-          <div className="flex justify-between">
-            <dt className="text-ink-soft">Envío</dt>
-            <dd className="tabular">{formatUsd(feeCents)}</dd>
-          </div>
-          <div className="flex justify-between border-t border-line pt-2 text-[18px] font-bold">
-            <dt>Total</dt>
-            <dd className="tabular">{formatUsd(totalCents)}</dd>
-          </div>
-        </dl>
+          <ul className="flex flex-col gap-3">
+            {lines.map((l) => (
+              <li key={l.key} className="flex items-start justify-between gap-3 text-[15px]">
+                <span className="min-w-0">
+                  <span className="tabular font-semibold">{l.quantity} ×</span> {l.name}
+                  {l.optionsSummary ? <span className="block text-[13px] text-ink-soft">{l.optionsSummary}</span> : null}
+                  <button
+                    type="button"
+                    onClick={() => setQuantity(l.key, 0)}
+                    className="ml-2 text-[13px] font-medium text-brand underline hover:text-brand-deep"
+                  >
+                    Quitar
+                  </button>
+                </span>
+                <span className="tabular flex-none font-semibold">{formatUsd(l.priceCents * l.quantity)}</span>
+              </li>
+            ))}
+          </ul>
+          <dl className="flex flex-col gap-2 border-t border-line pt-4 text-[15px]">
+            <div className="flex justify-between">
+              <dt className="text-ink-soft">Productos</dt>
+              <dd className="tabular">{formatUsd(subtotalCents)}</dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-ink-soft">Envío</dt>
+              <dd className="tabular">{formatUsd(feeCents)}</dd>
+            </div>
+            <div className="flex justify-between border-t border-line pt-2 text-[18px] font-bold">
+              <dt>Total</dt>
+              <dd className="tabular">{formatUsd(totalCents)}</dd>
+            </div>
+          </dl>
 
-        <CartChangesNotice changes={changes} />
+          <CartChangesNotice changes={changes} />
 
-        <SubmitButton pendingLabel="Enviando tu pedido…" disabled={blocker !== null}>
-          Hacer pedido · {formatUsd(totalCents)}
-        </SubmitButton>
-        <p className={`text-center text-[12.5px] ${blocker ? "font-semibold text-brand-deep" : "text-ink-soft"}`}>
-          {blocker ?? "Te avisaremos por WhatsApp cuando el comercio confirme."}
-        </p>
-      </aside>
+          <SubmitButton pendingLabel="Enviando tu pedido…" disabled={blocker !== null}>
+            Hacer pedido · {formatUsd(totalCents)}
+          </SubmitButton>
+          <p className={`text-center text-[12.5px] ${blocker ? "font-semibold text-brand-deep" : "text-ink-soft"}`}>
+            {blocker ?? "Te avisaremos por WhatsApp cuando el comercio confirme."}
+          </p>
+        </aside>
+      </div>
     </form>
   );
 }

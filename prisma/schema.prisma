@@ -43,8 +43,30 @@ model User {
   orders               Order[]
   cancellationRequests CancellationRequest[]
   verificationCodes    VerificationCode[]
+  pushSubscriptions    PushSubscription[]
 
   @@map("users")
+}
+
+/**
+ * Notificaciones push del navegador (Web Push): una por navegador o dispositivo donde el cliente aceptó
+ * recibirlas. Si el servicio de push responde que ya no existe (404/410), se borra.
+ */
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  /// URL del servicio de push del navegador (Google, Mozilla…). Identifica la suscripción.
+  endpoint  String   @unique
+  /// Claves del navegador para cifrar el mensaje.
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_subscriptions")
 }
 
 enum VerificationPurpose {

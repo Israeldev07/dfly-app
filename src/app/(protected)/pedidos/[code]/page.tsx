@@ -14,6 +14,7 @@ import {
 } from "@/modules/ordering/domain";
 import { getCustomerOrder } from "@/modules/ordering/queries";
 import { STATUS_COPY } from "@/modules/ordering/status-copy";
+import { DeliveredPushOptIn } from "./delivered-push-opt-in";
 import { OrderLive } from "./order-live";
 
 export async function generateMetadata({ params }: PageProps<"/pedidos/[code]">): Promise<Metadata> {
@@ -50,6 +51,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/pe
       <OrderLive
         refreshMs={waiting ? 5000 : isDeliveryInProgress(order.status) ? 10_000 : null}
         justCreated={nuevo === "1"}
+        status={order.status}
       />
 
       <div className="flex flex-col gap-2">
@@ -107,6 +109,8 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/pe
           <MessageCircle aria-hidden className="size-4 text-store" strokeWidth={2} />
           También te avisamos por WhatsApp. Esta página se actualiza sola.
         </p>
+
+        {waiting || isDeliveryInProgress(order.status) ? <DeliveredPushOptIn /> : null}
       </section>
 
       <section className="flex flex-col gap-4 rounded-surface bg-surface p-5 ring-1 ring-line sm:p-7">

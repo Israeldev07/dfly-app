@@ -17,6 +17,7 @@ import {
 import { isRetiredCategory } from "@/modules/catalog/categories";
 import { assertAdmin } from "@/modules/identity/session";
 import { dispatchOrderMessages } from "@/modules/ordering/dispatch";
+import { notifyOrderDelivered } from "@/modules/ordering/delivered-push";
 import { cancelOrderByAdmin } from "@/modules/ordering/cancel";
 import { advanceDelivery, renewCourierLink } from "@/modules/ordering/delivery";
 import { rejectCancellationRequest } from "@/modules/ordering/cancel-requests";
@@ -95,6 +96,7 @@ const DELIVERY_ERRORS = {
   "not-found": "Este pedido ya no existe.",
   "not-allowed": "Ese paso ya no aplica a este pedido.",
   "changed-meanwhile": "El pedido cambió de estado mientras tanto. Revisa y vuelve a intentar.",
+  "cancel-pending": "Hay una solicitud de cancelación pendiente.", // solo la recibe el repartidor
 } as const;
 
 /** En camino → ya llegó → entregado. Los avisos al cliente salen por el outbox. */
@@ -108,6 +110,7 @@ export async function advanceDeliveryAction(_prev: AdminFormState, formData: For
   refresh();
   if (result !== "advanced") return { error: DELIVERY_ERRORS[result] };
   after(() => dispatchOrderMessages({ orderId }));
+  if (step === "DELIVERED") after(() => notifyOrderDelivered(orderId));
   return { ok: true };
 }
 

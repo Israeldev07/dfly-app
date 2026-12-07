@@ -88,12 +88,14 @@ export function nextDeliverySteps(status: OrderStatus): DeliveryStep[] {
 }
 
 /**
- * Pasos que marca el repartidor desde su enlace: solo los que avisan al cliente. "Entregado" lo confirma
- * Dfly en el panel (cobro, problemas en la entrega).
+ * Pasos que marca el repartidor desde su enlace, siempre en orden: en camino → ya llegó → entregado
+ * (él no se salta "Ya llegué": ese aviso es el que hace salir al cliente). El admin conserva todos los
+ * botones en el panel para los casos excepcionales.
  */
-export function courierNextStep(status: OrderStatus): "ON_THE_WAY" | "ARRIVED" | null {
+export function courierNextStep(status: OrderStatus): DeliveryStep | null {
   if (status === "ACCEPTED") return "ON_THE_WAY";
   if (status === "ON_THE_WAY") return "ARRIVED";
+  if (status === "ARRIVED") return "DELIVERED";
   return null;
 }
 

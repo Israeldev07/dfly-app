@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { ChevronDown, LayoutDashboard, LifeBuoy, LogIn, LogOut, Package, UserPlus, UserRound } from "lucide-react";
 import { signOutAction } from "@/modules/identity/auth-actions";
+import { forgetPushSubscription } from "@/modules/messaging/push-client";
 
 type Props = {
   user: { name: string | null; email: string | null; isAdmin?: boolean } | null;
@@ -94,7 +95,12 @@ export function ProfileMenu({ user }: Props) {
               </Link>
             ) : null}
             <div className="my-1.5 h-px bg-line" />
-            <form action={signOutAction}>
+            <form
+              action={async () => {
+                await forgetPushSubscription();
+                await signOutAction();
+              }}
+            >
               <button type="submit" className={`${itemClass} text-brand-deep`}>
                 <LogOut aria-hidden className="size-[18px]" strokeWidth={1.75} />
                 Cerrar sesión

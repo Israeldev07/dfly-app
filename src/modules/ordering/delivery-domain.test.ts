@@ -83,10 +83,10 @@ describe("zona de entrega", () => {
 });
 
 describe("courierNextStep", () => {
-  it("el repartidor solo marca en camino y ya llegué; entregado queda para Dfly", () => {
+  it("el repartidor marca en camino, ya llegó y entregado, en ese orden", () => {
     expect(courierNextStep("ACCEPTED")).toBe("ON_THE_WAY");
     expect(courierNextStep("ON_THE_WAY")).toBe("ARRIVED");
-    expect(courierNextStep("ARRIVED")).toBeNull();
+    expect(courierNextStep("ARRIVED")).toBe("DELIVERED");
     expect(courierNextStep("DELIVERED")).toBeNull();
     expect(courierNextStep("CANCELLED")).toBeNull();
   });

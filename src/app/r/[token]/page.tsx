@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Banknote, Landmark, MapPin, Phone, Store } from "lucide-react";
+import { Banknote, Landmark, MapPin, PackageCheck, Phone, Store } from "lucide-react";
 import { googleMapsDirections } from "@/lib/maps";
 import { formatUsd } from "@/lib/money";
 import { parseCourierToken } from "@/modules/ordering/courier-link";
-import { getCourierOrder } from "@/modules/ordering/delivery";
+import { getCourierOrder, isCourierDeliveryClosed } from "@/modules/ordering/delivery";
 import { CourierShare } from "./courier-share";
 import { CourierSteps } from "./courier-steps";
 
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 const STATUS_LINE = {
   ACCEPTED: "El comercio está preparando el pedido. Cuando lo retires, pulsa “Voy en camino”.",
   ON_THE_WAY: "En camino al cliente. Al llegar, pulsa “Ya llegué” para que salga a recibirlo.",
-  ARRIVED: "Dfly ya avisó al cliente que salga a recibirlo.",
+  ARRIVED: "Dfly ya avisó al cliente que salga a recibirlo. Al entregárselo, pulsa “Entregado”.",
 } as const;
 
 /**
@@ -29,6 +29,18 @@ export default async function CourierPage({ params }: PageProps<"/r/[token]">) {
   const { token } = await params;
   const link = parseCourierToken(token);
   const order = link ? await getCourierOrder(link.orderId, link.version) : null;
+
+  if (!order && link && (await isCourierDeliveryClosed(link.orderId, link.version))) {
+    return (
+      <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-3 px-4 pt-12 pb-20 sm:px-8">
+        <h1 className="flex items-center gap-3 font-display text-[30px] leading-none tracking-[-0.03em]">
+          <PackageCheck aria-hidden className="size-8 flex-none text-route-deep" strokeWidth={2} />
+          Entrega cerrada
+        </h1>
+        <p className="text-[15px] text-ink-soft">¡Gracias! El pedido quedó marcado como entregado. Ya puedes cerrar esta página.</p>
+      </main>
+    );
+  }
 
   if (!order) {
     return (
@@ -53,7 +65,13 @@ export default async function CourierPage({ params }: PageProps<"/r/[token]">) {
         <p className="text-[15px] text-ink/75">{STATUS_LINE[order.status]}</p>
       </div>
 
-      {order.status === "ARRIVED" ? null : <CourierSteps token={token} status={order.status} />}
+      {order.cancelRequested ? (
+        <p role="alert" className="rounded-control bg-brand/[0.08] px-4 py-3 text-[15px] font-semibold text-brand-deep ring-1 ring-brand/30">
+          El cliente pidió cancelar este pedido. Llama a Dfly antes de entregarlo.
+        </p>
+      ) : null}
+
+      <CourierSteps token={token} status={order.status} />
 
       <CourierShare token={token} home={home} />
 

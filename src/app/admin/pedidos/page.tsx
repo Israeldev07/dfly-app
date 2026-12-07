@@ -32,8 +32,8 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
   return (
     <main className="flex flex-col gap-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="font-display text-[30px] leading-none tracking-[-0.03em] sm:text-[36px]">Pedidos</h1>
-        <p className="tabular text-[14.5px] text-ink-soft">
+        <h1 className="font-display text-[1.875rem] leading-[1.05] tracking-[-0.03em] sm:text-[2.25rem]">Pedidos</h1>
+        <p className="tabular text-body text-ink-soft">
           {total === 1 ? "1 pedido" : `${total} pedidos`}
           {filtered ? " con estos filtros" : ""}
         </p>
@@ -48,7 +48,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
                 <Link
                   href={hrefWith(filters, { estado: (f.value || undefined) as OrderFilters["estado"], pagina: undefined })}
                   aria-current={active ? "true" : undefined}
-                  className="flex min-h-10 items-center rounded-full px-3.5 text-[14px] font-semibold text-ink no-underline ring-1 ring-ink/15 transition-colors duration-150 hover:bg-ink/[0.05] aria-[current=true]:bg-ink aria-[current=true]:text-paper aria-[current=true]:ring-ink"
+                  className="tap flex min-h-10 items-center rounded-full px-3.5 text-small font-semibold text-ink no-underline ring-1 ring-ink/15 transition-colors duration-150 hover:bg-ink/[0.05] aria-[current=true]:bg-ink aria-[current=true]:text-paper aria-[current=true]:ring-ink"
                 >
                   {f.label}
                 </Link>
@@ -61,7 +61,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
       <form method="get" className="flex flex-col gap-3 sm:flex-row sm:items-end">
         {filters.estado ? <input type="hidden" name="estado" value={filters.estado} /> : null}
         <div className="flex flex-1 flex-col gap-1.5">
-          <label htmlFor="q" className="text-[14px] font-semibold">
+          <label htmlFor="q" className="text-small font-semibold">
             Buscar
           </label>
           <div className="relative">
@@ -72,19 +72,19 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
               type="search"
               defaultValue={filters.q ?? ""}
               placeholder="Código, nombre o celular del cliente"
-              className="h-12 w-full rounded-control bg-surface pr-4 pl-11 text-[16px] ring-1 ring-ink/20 outline-none placeholder:text-ink-soft hover:ring-ink/35 focus-visible:ring-2 focus-visible:ring-route-deep"
+              className="h-12 w-full rounded-control bg-surface pr-4 pl-11 text-lead ring-1 ring-ink/20 outline-none placeholder:text-ink-soft hover:ring-ink/35 focus-visible:ring-2 focus-visible:ring-route-deep"
             />
           </div>
         </div>
         <div className="flex flex-col gap-1.5 sm:w-60">
-          <label htmlFor="comercio" className="text-[14px] font-semibold">
+          <label htmlFor="comercio" className="text-small font-semibold">
             Comercio
           </label>
           <select
             id="comercio"
             name="comercio"
             defaultValue={filters.comercio ?? ""}
-            className="h-12 w-full rounded-control bg-surface px-3.5 text-[16px] ring-1 ring-ink/20 outline-none hover:ring-ink/35 focus-visible:ring-2 focus-visible:ring-route-deep"
+            className="h-12 w-full rounded-control bg-surface px-3.5 text-lead ring-1 ring-ink/20 outline-none hover:ring-ink/35 focus-visible:ring-2 focus-visible:ring-route-deep"
           >
             <option value="">Todos los comercios</option>
             {stores.map((s) => (
@@ -97,14 +97,14 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
         <div className="flex gap-2">
           <button
             type="submit"
-            className="press inline-flex h-12 flex-1 items-center justify-center rounded-control bg-route px-6 text-[15px] font-bold text-ink hover:bg-route-deep sm:flex-none"
+            className="press inline-flex h-12 flex-1 items-center justify-center rounded-control bg-route px-6 text-body font-bold text-ink hover:bg-route-deep sm:flex-none"
           >
             Filtrar
           </button>
           {filtered ? (
             <Link
               href="/admin/pedidos"
-              className="inline-flex h-12 items-center rounded-control px-4 text-[15px] font-semibold text-ink-soft no-underline hover:bg-ink/[0.05] hover:text-ink"
+              className="tap inline-flex h-12 items-center rounded-control px-4 text-body font-semibold text-ink-soft no-underline hover:bg-ink/[0.05] hover:text-ink"
             >
               Limpiar
             </Link>
@@ -114,8 +114,8 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
 
       {orders.length === 0 ? (
         <div className="flex flex-col items-start gap-2 rounded-surface bg-surface p-6 ring-1 ring-line">
-          <p className="text-[16px] font-semibold">{filtered ? "Ningún pedido coincide con estos filtros." : "Todavía no hay pedidos."}</p>
-          <p className="text-[14.5px] text-ink-soft">
+          <p className="text-lead font-semibold">{filtered ? "Ningún pedido coincide con estos filtros." : "Todavía no hay pedidos."}</p>
+          <p className="text-body text-ink-soft">
             {filtered
               ? "Prueba con otro estado o busca por el código de 5 letras del pedido."
               : "Cuando un cliente haga su primer pedido aparecerá aquí, con su estado y los mensajes de WhatsApp."}
@@ -126,7 +126,7 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
       )}
 
       {pages > 1 ? (
-        <nav aria-label="Páginas" className="flex items-center justify-between gap-3 text-[14.5px]">
+        <nav aria-label="Páginas" className="flex items-center justify-between gap-3 text-body">
           {page > 1 ? (
             <Link href={hrefWith(filters, { pagina: page - 1 })} className="inline-flex items-center gap-1.5 font-semibold text-brand hover:text-brand-deep">
               <ArrowLeft aria-hidden className="size-4" strokeWidth={2} />

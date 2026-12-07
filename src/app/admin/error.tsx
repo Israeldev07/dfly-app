@@ -14,22 +14,22 @@ export default function AdminError({ error, retry }: { error: Error & { digest?:
 
   return (
     <main role="alert" className="flex flex-col gap-4 rounded-surface bg-surface p-6 ring-1 ring-line sm:p-8">
-      <h1 className="font-display text-[26px] leading-tight tracking-[-0.02em]">Algo salió mal en el panel</h1>
-      <p className="max-w-prose text-[15px] text-ink-soft">
+      <h1 className="font-display text-[1.625rem] leading-tight tracking-[-0.02em]">Algo salió mal en el panel</h1>
+      <p className="max-w-prose text-body text-ink-soft">
         No se pudo completar lo que pediste. Vuelve a intentarlo; si tu sesión caducó, inicia sesión de nuevo.
-        {error.digest ? <span className="tabular block pt-1 text-[13px]">Referencia: {error.digest}</span> : null}
+        {error.digest ? <span className="tabular block pt-1 text-micro">Referencia: {error.digest}</span> : null}
       </p>
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
           onClick={() => retry()}
-          className="press inline-flex h-11 items-center rounded-control bg-brand-deep px-4 text-[15px] font-bold text-white hover:bg-brand-deep/90"
+          className="press inline-flex h-11 items-center rounded-control bg-brand-deep px-4 text-body font-bold text-white hover:bg-brand-deep/90"
         >
           Volver a intentar
         </button>
         <Link
           href="/login?callbackUrl=/admin"
-          className="inline-flex h-11 items-center rounded-control px-4 text-[15px] font-semibold text-ink no-underline ring-1 ring-ink/20 hover:bg-ink/[0.05]"
+          className="tap inline-flex h-11 items-center rounded-control px-4 text-body font-semibold text-ink no-underline ring-1 ring-ink/20 hover:bg-ink/[0.05]"
         >
           Iniciar sesión
         </Link>

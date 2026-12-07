@@ -9,7 +9,7 @@ type Props = {
 
 export function CategoryChips({ active, tone = "light" }: Props) {
   const base =
-    "inline-flex min-h-10 items-center rounded-full px-4 text-[13px] font-semibold no-underline transition-colors duration-150";
+    "inline-flex min-h-10 items-center rounded-full px-4 text-micro font-semibold no-underline transition-colors duration-150";
   const idle =
     tone === "dark"
       ? "bg-paper/15 text-paper hover:bg-paper/25"

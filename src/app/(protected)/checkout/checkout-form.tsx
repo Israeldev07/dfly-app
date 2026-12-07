@@ -95,11 +95,11 @@ export function CheckoutForm({ deliveryFeeCents, phoneVerified, emailVerified, d
     return (
       <div className="flex flex-col items-start gap-3 rounded-surface bg-surface p-6 ring-1 ring-line sm:p-8">
         <CartChangesNotice changes={changes} />
-        <p className="text-[17px] font-semibold">Tu carrito está vacío.</p>
-        <p className="text-[15px] text-ink-soft">Elige un comercio de Otavalo y agrega lo que necesitas.</p>
+        <p className="text-title font-semibold">Tu carrito está vacío.</p>
+        <p className="text-body text-ink-soft">Elige un comercio de Otavalo y agrega lo que necesitas.</p>
         <Link
           href="/comercios"
-          className="press mt-1 inline-flex h-12 items-center rounded-control bg-route px-6 text-[15px] font-bold text-ink no-underline hover:bg-route-deep"
+          className="press mt-1 inline-flex h-12 items-center rounded-control bg-route px-6 text-body font-bold text-ink no-underline hover:bg-route-deep"
         >
           Ver comercios
         </Link>
@@ -121,7 +121,7 @@ export function CheckoutForm({ deliveryFeeCents, phoneVerified, emailVerified, d
         <FormError message={state.error} />
 
         <fieldset className="flex flex-col gap-4 rounded-surface bg-surface p-5 ring-1 ring-line sm:p-7">
-          <legend className="float-left mb-1 text-[18px] font-bold">¿A dónde lo llevamos?</legend>
+          <legend className="float-left mb-1 text-[1.125rem] font-bold">¿A dónde lo llevamos?</legend>
           <Field
             label="Calle y número"
             name="addressLine"
@@ -147,14 +147,14 @@ export function CheckoutForm({ deliveryFeeCents, phoneVerified, emailVerified, d
             defaultValue={v.reference}
             error={fe.reference}
           />
-          <p className="flex items-start gap-2 text-[13px] text-ink-soft">
+          <p className="flex items-start gap-2 text-micro text-ink-soft">
             <ShieldCheck aria-hidden className="mt-px size-4 flex-none text-store" strokeWidth={2} />
             Tu nombre, celular y dirección solo los ve Dfly. El comercio recibe únicamente tu pedido.
           </p>
         </fieldset>
 
         <fieldset className="flex flex-col gap-4 rounded-surface bg-surface p-5 ring-1 ring-line sm:p-7">
-          <legend className="float-left mb-1 text-[18px] font-bold">¿Cómo vas a pagar?</legend>
+          <legend className="float-left mb-1 text-[1.125rem] font-bold">¿Cómo vas a pagar?</legend>
           <div className="grid gap-3 sm:grid-cols-2">
             {[
               { value: "CASH", label: "Efectivo", hint: "Al recibir tu pedido", Icon: Banknote },
@@ -172,19 +172,19 @@ export function CheckoutForm({ deliveryFeeCents, phoneVerified, emailVerified, d
                   className="mt-1 size-4 accent-route-deep"
                 />
                 <span className="flex flex-col gap-0.5">
-                  <span className="flex items-center gap-2 text-[15px] font-semibold">
+                  <span className="flex items-center gap-2 text-body font-semibold">
                     <Icon aria-hidden className="size-[18px] text-store" strokeWidth={1.75} />
                     {label}
                   </span>
-                  <span className="text-[13px] text-ink-soft">{hint}</span>
+                  <span className="text-micro text-ink-soft">{hint}</span>
                 </span>
               </label>
             ))}
           </div>
-          {fe.paymentMethod ? <p className="text-[13.5px] font-medium text-brand-deep">{fe.paymentMethod}</p> : null}
+          {fe.paymentMethod ? <p className="text-small font-medium text-brand-deep">{fe.paymentMethod}</p> : null}
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="notes" className="text-[14px] font-semibold">
+            <label htmlFor="notes" className="text-small font-semibold">
               Indicaciones para el comercio (opcional)
             </label>
             <textarea
@@ -194,9 +194,9 @@ export function CheckoutForm({ deliveryFeeCents, phoneVerified, emailVerified, d
               maxLength={300}
               defaultValue={v.notes}
               placeholder="Ej. Sin cebolla, bien cocido"
-              className="w-full resize-y rounded-control bg-surface px-4 py-3 text-[16px] ring-1 ring-ink/20 outline-none placeholder:text-ink-soft focus-visible:ring-2 focus-visible:ring-route-deep"
+              className="w-full resize-y rounded-control bg-surface px-4 py-3 text-lead ring-1 ring-ink/20 outline-none placeholder:text-ink-soft focus-visible:ring-2 focus-visible:ring-route-deep"
             />
-            <p className="text-[13px] text-ink-soft">No incluyas tu número ni tu dirección: aquí solo va lo que el comercio necesita.</p>
+            <p className="text-micro text-ink-soft">No incluyas tu número ni tu dirección: aquí solo va lo que el comercio necesita.</p>
           </div>
         </fieldset>
       </div>
@@ -204,26 +204,26 @@ export function CheckoutForm({ deliveryFeeCents, phoneVerified, emailVerified, d
       <div className="flex flex-col gap-3 lg:sticky lg:top-24">
         <Link
           href={`/comercios/${store.slug}`}
-          className="press inline-flex h-12 items-center justify-center gap-2 rounded-control bg-surface px-5 text-[15px] font-semibold text-ink no-underline ring-1 ring-ink/20 hover:ring-ink/40"
+          className="press inline-flex h-12 items-center justify-center gap-2 rounded-control bg-surface px-5 text-body font-semibold text-ink no-underline ring-1 ring-ink/20 hover:ring-ink/40"
         >
           <Plus aria-hidden className="size-[18px]" strokeWidth={2} />
           Buscar más productos
         </Link>
         <aside className="flex flex-col gap-5 rounded-surface bg-surface p-5 shadow-lift ring-1 ring-line sm:p-7">
           <div>
-            <p className="text-[13px] font-medium text-ink-soft">Tu pedido en</p>
-            <p className="text-[19px] font-bold tracking-[-0.01em]">{store.name}</p>
+            <p className="text-micro font-medium text-ink-soft">Tu pedido en</p>
+            <p className="text-[1.125rem] font-bold tracking-[-0.01em]">{store.name}</p>
           </div>
           <ul className="flex flex-col gap-3">
             {lines.map((l) => (
-              <li key={l.key} className="flex items-start justify-between gap-3 text-[15px]">
+              <li key={l.key} className="flex items-start justify-between gap-3 text-body">
                 <span className="min-w-0">
                   <span className="tabular font-semibold">{l.quantity} ×</span> {l.name}
-                  {l.optionsSummary ? <span className="block text-[13px] text-ink-soft">{l.optionsSummary}</span> : null}
+                  {l.optionsSummary ? <span className="block text-micro text-ink-soft">{l.optionsSummary}</span> : null}
                   <button
                     type="button"
                     onClick={() => setQuantity(l.key, 0)}
-                    className="ml-2 text-[13px] font-medium text-brand underline hover:text-brand-deep"
+                    className="ml-2 text-micro font-medium text-brand underline hover:text-brand-deep"
                   >
                     Quitar
                   </button>
@@ -232,7 +232,7 @@ export function CheckoutForm({ deliveryFeeCents, phoneVerified, emailVerified, d
               </li>
             ))}
           </ul>
-          <dl className="flex flex-col gap-2 border-t border-line pt-4 text-[15px]">
+          <dl className="flex flex-col gap-2 border-t border-line pt-4 text-body">
             <div className="flex justify-between">
               <dt className="text-ink-soft">Productos</dt>
               <dd className="tabular">{formatUsd(subtotalCents)}</dd>
@@ -241,7 +241,7 @@ export function CheckoutForm({ deliveryFeeCents, phoneVerified, emailVerified, d
               <dt className="text-ink-soft">Envío</dt>
               <dd className="tabular">{formatUsd(feeCents)}</dd>
             </div>
-            <div className="flex justify-between border-t border-line pt-2 text-[18px] font-bold">
+            <div className="flex justify-between border-t border-line pt-2 text-[1.125rem] font-bold">
               <dt>Total</dt>
               <dd className="tabular">{formatUsd(totalCents)}</dd>
             </div>
@@ -252,7 +252,7 @@ export function CheckoutForm({ deliveryFeeCents, phoneVerified, emailVerified, d
           <SubmitButton pendingLabel="Enviando tu pedido…" disabled={blocker !== null}>
             Hacer pedido · {formatUsd(totalCents)}
           </SubmitButton>
-          <p className={`text-center text-[12.5px] ${blocker ? "font-semibold text-brand-deep" : "text-ink-soft"}`}>
+          <p className={`text-center text-micro ${blocker ? "font-semibold text-brand-deep" : "text-ink-soft"}`}>
             {blocker ?? "Te avisaremos por WhatsApp cuando el comercio confirme."}
           </p>
         </aside>
@@ -266,8 +266,8 @@ function CartChangesNotice({ changes }: { changes: CartChange[] }) {
   if (changes.length === 0) return null;
   return (
     <div role="status" className="flex flex-col gap-2 self-stretch rounded-control bg-surface p-4 ring-2 ring-route">
-      <p className="text-[15px] font-bold">Actualizamos tu carrito</p>
-      <ul className="flex flex-col gap-1.5 text-[14px] leading-snug">
+      <p className="text-body font-bold">Actualizamos tu carrito</p>
+      <ul className="flex flex-col gap-1.5 text-small leading-snug">
         {changes.map((c, i) => (
           <li key={`${c.kind}-${c.name}-${i}`}>
             {c.kind === "price" ? (
@@ -286,7 +286,7 @@ function CartChangesNotice({ changes }: { changes: CartChange[] }) {
           </li>
         ))}
       </ul>
-      <p className="text-[13px] text-ink-soft">Revisa el total antes de hacer tu pedido.</p>
+      <p className="text-micro text-ink-soft">Revisa el total antes de hacer tu pedido.</p>
     </div>
   );
 }

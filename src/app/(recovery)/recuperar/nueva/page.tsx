@@ -13,10 +13,10 @@ export default async function ResetPasswordPage({ searchParams }: PageProps<"/re
   return (
     <div className="flex flex-col gap-7">
       <div className="flex flex-col gap-2.5">
-        <h1 className="font-display text-[34px] leading-none tracking-[-0.03em]">
+        <h1 className="font-display text-[2.125rem] leading-[1.05] tracking-[-0.03em]">
           {valid ? "Elige una contraseña nueva" : "Este enlace ya no sirve"}
         </h1>
-        <p className="text-[15px] text-ink-soft">
+        <p className="text-body text-ink-soft">
           {valid
             ? "Al guardarla se cerrarán las sesiones abiertas en todos tus dispositivos."
             : "Los enlaces vencen a los 30 minutos y sirven una sola vez. Pide uno nuevo."}
@@ -28,7 +28,7 @@ export default async function ResetPasswordPage({ searchParams }: PageProps<"/re
         ) : (
           <Link
             href="/recuperar"
-            className="press inline-flex h-[52px] items-center justify-center rounded-control bg-route px-6 text-[15px] font-bold text-ink no-underline hover:bg-route-deep"
+            className="press inline-flex h-[52px] items-center justify-center rounded-control bg-route px-6 text-body font-bold text-ink no-underline hover:bg-route-deep"
           >
             Pedir un enlace nuevo
           </Link>

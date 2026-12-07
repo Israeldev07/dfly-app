@@ -12,7 +12,7 @@ type Props = {
 };
 
 const itemClass =
-  "flex min-h-11 w-full items-center gap-3 rounded-[6px] px-3 text-left text-[15px] font-medium text-ink no-underline transition-colors duration-150 hover:bg-ink/[0.06] focus-visible:bg-ink/[0.06]";
+  "tap-row flex min-h-11 w-full items-center gap-3 rounded-[6px] px-3 text-left text-body font-medium text-ink no-underline transition-colors duration-150 hover:bg-ink/[0.06] focus-visible:bg-ink/[0.06]";
 
 export function ProfileMenu({ user }: Props) {
   const pathname = usePathname();
@@ -53,7 +53,7 @@ export function ProfileMenu({ user }: Props) {
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen(!open)}
-        className="flex min-h-11 items-center gap-2 rounded-control px-3.5 text-[14px] font-medium text-ink transition-colors duration-150 hover:bg-ink/[0.06] aria-expanded:bg-ink/[0.06] auth-page:text-paper auth-page:hover:bg-paper/10 auth-page:aria-expanded:bg-paper/10"
+        className="flex min-h-11 items-center gap-2 rounded-control px-3.5 text-small font-medium text-ink transition-colors duration-150 hover:bg-ink/[0.06] aria-expanded:bg-ink/[0.06] auth-page:text-paper auth-page:hover:bg-paper/10 auth-page:aria-expanded:bg-paper/10"
       >
         <UserRound aria-hidden className="size-[18px]" strokeWidth={1.75} />
         <span>Mi perfil</span>
@@ -72,7 +72,7 @@ export function ProfileMenu({ user }: Props) {
       >
         {user ? (
           <>
-            <p className="truncate px-3 pt-2 pb-2.5 text-[13px] text-ink-soft">
+            <p className="truncate px-3 pt-2 pb-2.5 text-micro text-ink-soft">
               Hola{firstName ? `, ${firstName}` : ""}
               {user.email ? <span className="block truncate text-ink/60">{user.email}</span> : null}
             </p>
@@ -115,7 +115,7 @@ export function ProfileMenu({ user }: Props) {
             </Link>
             <Link
               href="/registro"
-              className="press mt-1 flex min-h-11 w-full items-center justify-center gap-2 rounded-control bg-route px-3 text-[15px] font-bold text-ink no-underline hover:bg-route-deep"
+              className="press mt-1 flex min-h-11 w-full items-center justify-center gap-2 rounded-control bg-route px-3 text-body font-bold text-ink no-underline hover:bg-route-deep"
             >
               <UserPlus aria-hidden className="size-[18px]" strokeWidth={2} />
               Crear cuenta

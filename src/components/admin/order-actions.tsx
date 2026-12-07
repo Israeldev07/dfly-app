@@ -40,12 +40,12 @@ export function CancelOrder({
         <button
           type="button"
           onClick={() => setConfirming(true)}
-          className="inline-flex h-11 items-center justify-center rounded-control px-4 text-[15px] font-semibold text-brand-deep ring-1 ring-brand/40 transition-colors duration-150 hover:bg-brand/[0.06]"
+          className="inline-flex h-11 items-center justify-center rounded-control px-4 text-body font-semibold text-brand-deep ring-1 ring-brand/40 transition-colors duration-150 hover:bg-brand/[0.06]"
         >
           {label}
         </button>
         {state.error ? (
-          <p role="alert" className="text-[13.5px] font-medium text-brand-deep">
+          <p role="alert" className="text-small font-medium text-brand-deep">
             {state.error}
           </p>
         ) : null}
@@ -56,27 +56,27 @@ export function CancelOrder({
   return (
     <form action={action} className="flex flex-col gap-3 rounded-control bg-brand/[0.06] p-4">
       <input type="hidden" name="orderId" value={orderId} />
-      <p className="text-[14.5px] leading-snug">
+      <p className="text-body leading-snug">
         <span className="font-bold">¿Cancelar este pedido?</span> Avisaremos por WhatsApp al cliente
         {storeWillBeNotified ? " y al comercio, para que no lo prepare" : ""}. No se puede deshacer.
       </p>
       <div className="flex flex-wrap gap-2">
         <PendingButton
           pendingLabel="Cancelando…"
-          className="press inline-flex h-11 items-center gap-2 rounded-control bg-brand-deep px-4 text-[15px] font-bold text-white hover:bg-brand-deep/90 disabled:cursor-progress disabled:opacity-70"
+          className="press inline-flex h-11 items-center gap-2 rounded-control bg-brand-deep px-4 text-body font-bold text-white hover:bg-brand-deep/90 disabled:cursor-progress disabled:opacity-70"
         >
           Sí, cancelar pedido
         </PendingButton>
         <button
           type="button"
           onClick={() => setConfirming(false)}
-          className="inline-flex h-11 items-center rounded-control px-4 text-[15px] font-semibold text-ink hover:bg-ink/[0.06]"
+          className="inline-flex h-11 items-center rounded-control px-4 text-body font-semibold text-ink hover:bg-ink/[0.06]"
         >
           No, volver
         </button>
       </div>
       {state.error ? (
-        <p role="alert" className="text-[13.5px] font-medium text-brand-deep">
+        <p role="alert" className="text-small font-medium text-brand-deep">
           {state.error}
         </p>
       ) : null}
@@ -92,12 +92,12 @@ export function RejectCancelRequest({ orderId }: { orderId: string }) {
       <input type="hidden" name="orderId" value={orderId} />
       <PendingButton
         pendingLabel="Rechazando…"
-        className="inline-flex h-11 items-center justify-center gap-2 rounded-control px-4 text-[15px] font-semibold text-ink ring-1 ring-ink/20 transition-colors duration-150 hover:bg-ink/[0.05] disabled:cursor-progress disabled:opacity-70"
+        className="inline-flex h-11 items-center justify-center gap-2 rounded-control px-4 text-body font-semibold text-ink ring-1 ring-ink/20 transition-colors duration-150 hover:bg-ink/[0.05] disabled:cursor-progress disabled:opacity-70"
       >
         Rechazar solicitud
       </PendingButton>
       {state.error ? (
-        <p role="alert" className="text-[13.5px] font-medium text-brand-deep">
+        <p role="alert" className="text-small font-medium text-brand-deep">
           {state.error}
         </p>
       ) : null}
@@ -112,13 +112,13 @@ export function RetryMessage({ messageId }: { messageId: string }) {
       <input type="hidden" name="messageId" value={messageId} />
       <PendingButton
         pendingLabel="Reintentando…"
-        className="inline-flex min-h-9 items-center gap-1.5 rounded-control px-2.5 text-[14px] font-semibold text-store ring-1 ring-store/30 transition-colors duration-150 hover:bg-store/[0.06] disabled:cursor-progress disabled:opacity-70"
+        className="inline-flex min-h-9 items-center gap-1.5 rounded-control px-2.5 text-small font-semibold text-store ring-1 ring-store/30 transition-colors duration-150 hover:bg-store/[0.06] disabled:cursor-progress disabled:opacity-70"
       >
         <RotateCw aria-hidden className="size-3.5" strokeWidth={2.25} />
         Reintentar
       </PendingButton>
       {state.error ? (
-        <p role="alert" className="text-[13px] font-medium text-brand-deep">
+        <p role="alert" className="text-micro font-medium text-brand-deep">
           {state.error}
         </p>
       ) : null}

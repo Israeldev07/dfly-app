@@ -20,16 +20,16 @@ export function LegalPage({ title, intro, sections }: { title: string; intro: Re
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-10 px-4 pt-8 pb-24 sm:px-8 sm:pt-12">
       <header className="flex flex-col gap-3">
-        <h1 className="font-display text-[32px] leading-none tracking-[-0.03em] text-balance sm:text-[40px]">{title}</h1>
-        <p className="text-[14px] text-ink-soft">
+        <h1 className="font-display text-[2rem] leading-[1.05] tracking-[-0.03em] text-balance sm:text-[2.5rem]">{title}</h1>
+        <p className="text-small text-ink-soft">
           Última actualización: <time dateTime={LEGAL.updatedAt}>{LEGAL.updatedAtLabel}</time>
         </p>
-        <div className="legal-prose max-w-[68ch] text-[15.5px] leading-[1.65]">{intro}</div>
+        <div className="legal-prose max-w-[68ch] text-body leading-[1.65]">{intro}</div>
       </header>
 
       <nav aria-label="Contenido" className="rounded-surface bg-surface px-5 py-4 ring-1 ring-line">
-        <p className="mb-2 text-[13px] font-bold tracking-[0.08em] text-ink-soft">CONTENIDO</p>
-        <ol className="grid gap-x-6 gap-y-1.5 text-[14.5px] sm:grid-cols-2">
+        <p className="mb-2 text-micro font-bold tracking-[0.08em] text-ink-soft">CONTENIDO</p>
+        <ol className="grid gap-x-6 gap-y-1.5 text-body sm:grid-cols-2">
           {sections.map((s, i) => (
             <li key={s.id}>
               <a href={`#${s.id}`} className="text-store no-underline hover:underline">
@@ -43,10 +43,10 @@ export function LegalPage({ title, intro, sections }: { title: string; intro: Re
       <div className="flex flex-col gap-9">
         {sections.map((s, i) => (
           <section key={s.id} id={s.id} aria-labelledby={`${s.id}-t`} className="scroll-mt-24">
-            <h2 id={`${s.id}-t`} className="mb-3 text-[20px] font-bold tracking-[-0.01em]">
+            <h2 id={`${s.id}-t`} className="mb-3 text-[1.25rem] font-bold tracking-[-0.01em]">
               <span className="tabular text-ink-soft">{i + 1}.</span> {s.title}
             </h2>
-            <div className="legal-prose max-w-[68ch] text-[15.5px] leading-[1.65]">{s.body}</div>
+            <div className="legal-prose max-w-[68ch] text-body leading-[1.65]">{s.body}</div>
           </section>
         ))}
       </div>

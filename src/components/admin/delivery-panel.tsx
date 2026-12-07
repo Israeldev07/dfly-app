@@ -40,8 +40,8 @@ function StepButton({ step, primary }: { step: DeliveryStep; primary: boolean })
       aria-busy={mine || undefined}
       className={
         primary
-          ? "press inline-flex h-12 w-full items-center justify-center gap-2 rounded-control bg-route px-4 text-[16px] font-bold text-ink hover:bg-route-deep disabled:cursor-progress disabled:opacity-70"
-          : "inline-flex h-11 w-full items-center justify-center gap-2 rounded-control px-4 text-[15px] font-semibold text-ink ring-1 ring-ink/20 transition-colors duration-150 hover:bg-ink/[0.05] disabled:cursor-progress disabled:opacity-70"
+          ? "press inline-flex h-12 w-full items-center justify-center gap-2 rounded-control bg-route px-4 text-lead font-bold text-ink hover:bg-route-deep disabled:cursor-progress disabled:opacity-70"
+          : "inline-flex h-11 w-full items-center justify-center gap-2 rounded-control px-4 text-body font-semibold text-ink ring-1 ring-ink/20 transition-colors duration-150 hover:bg-ink/[0.05] disabled:cursor-progress disabled:opacity-70"
       }
     >
       {mine ? (
@@ -72,18 +72,18 @@ function RenewCourierLink({ orderId }: { orderId: string }) {
         <button
           type="button"
           onClick={() => setConfirming(true)}
-          className="inline-flex min-h-10 w-fit items-center gap-2 rounded-control px-3 text-[14px] font-semibold text-ink-soft hover:bg-ink/[0.05] hover:text-ink"
+          className="inline-flex min-h-10 w-fit items-center gap-2 rounded-control px-3 text-small font-semibold text-ink-soft hover:bg-ink/[0.05] hover:text-ink"
         >
           <RefreshCw aria-hidden className="size-4" strokeWidth={2} />
           Generar enlace nuevo
         </button>
         {state.ok ? (
-          <p role="status" className="text-[13px] text-ink-soft">
+          <p role="status" className="text-micro text-ink-soft">
             Listo: el enlace anterior ya no abre. Envía el nuevo al repartidor.
           </p>
         ) : null}
         {state.error ? (
-          <p role="alert" className="text-[13px] font-medium text-brand-deep">
+          <p role="alert" className="text-micro font-medium text-brand-deep">
             {state.error}
           </p>
         ) : null}
@@ -94,7 +94,7 @@ function RenewCourierLink({ orderId }: { orderId: string }) {
   return (
     <form action={action} className="flex flex-col gap-2 rounded-control bg-muted p-3">
       <input type="hidden" name="orderId" value={orderId} />
-      <p className="text-[13.5px] leading-snug">
+      <p className="text-small leading-snug">
         <span className="font-semibold">¿Generar un enlace nuevo?</span> El actual deja de abrir y se borra la ubicación
         que compartía. Úsalo si el enlace se reenvió o cambió el repartidor.
       </p>
@@ -103,7 +103,7 @@ function RenewCourierLink({ orderId }: { orderId: string }) {
           type="submit"
           disabled={pending}
           aria-busy={pending || undefined}
-          className="inline-flex min-h-10 items-center gap-2 rounded-control bg-ink px-3 text-[14px] font-semibold text-white hover:bg-ink/90 disabled:cursor-progress disabled:opacity-70"
+          className="inline-flex min-h-10 items-center gap-2 rounded-control bg-ink px-3 text-small font-semibold text-white hover:bg-ink/90 disabled:cursor-progress disabled:opacity-70"
         >
           {pending ? <LoaderCircle aria-hidden className="size-4 animate-spin motion-reduce:animate-none" /> : null}
           {pending ? "Generando…" : "Sí, generar enlace nuevo"}
@@ -111,7 +111,7 @@ function RenewCourierLink({ orderId }: { orderId: string }) {
         <button
           type="button"
           onClick={() => setConfirming(false)}
-          className="inline-flex min-h-10 items-center rounded-control px-3 text-[14px] font-semibold text-ink hover:bg-ink/[0.06]"
+          className="inline-flex min-h-10 items-center rounded-control px-3 text-small font-semibold text-ink hover:bg-ink/[0.06]"
         >
           No, volver
         </button>
@@ -167,7 +167,7 @@ export function DeliveryPanel({ orderId, publicCode, status, steps, home, courie
 
   return (
     <div className="flex flex-col gap-4 border-t border-line pt-5">
-      <h2 className="flex items-center gap-2 text-[13px] font-medium text-ink-soft">
+      <h2 className="flex items-center gap-2 text-micro font-medium text-ink-soft">
         <MapPinned aria-hidden className="size-4 text-store" strokeWidth={2} />
         Entrega en curso
       </h2>
@@ -180,12 +180,12 @@ export function DeliveryPanel({ orderId, publicCode, status, steps, home, courie
           ariaLabel={`Mapa de la entrega: pin rojo, el cliente${courier ? "; punto azul, el repartidor" : ""}.`}
         />
       ) : (
-        <p className="rounded-control bg-muted px-4 py-3 text-[14px] text-ink-soft">
+        <p className="rounded-control bg-muted px-4 py-3 text-small text-ink-soft">
           Este pedido es de antes del mapa: no tiene pin de entrega. Guíate por la dirección.
         </p>
       )}
 
-      <p className="text-[13.5px] leading-snug text-ink-soft">
+      <p className="text-small leading-snug text-ink-soft">
         {courier ? (
           <>
             <span className="font-semibold text-ink">Repartidor:</span> ubicación {minutesAgo(courier.at, now)}
@@ -201,7 +201,7 @@ export function DeliveryPanel({ orderId, publicCode, status, steps, home, courie
           href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex min-h-10 items-center gap-2 rounded-control px-3 text-[14px] font-semibold text-ink no-underline ring-1 ring-ink/15 hover:bg-ink/[0.05]"
+          className="tap inline-flex min-h-10 items-center gap-2 rounded-control px-3 text-small font-semibold text-ink no-underline ring-1 ring-ink/15 hover:bg-ink/[0.05]"
         >
           <Send aria-hidden className="size-4 text-store" strokeWidth={2} />
           Enviar enlace al repartidor
@@ -209,7 +209,7 @@ export function DeliveryPanel({ orderId, publicCode, status, steps, home, courie
         <button
           type="button"
           onClick={copyLink}
-          className="inline-flex min-h-10 items-center gap-2 rounded-control px-3 text-[14px] font-semibold text-ink ring-1 ring-ink/15 hover:bg-ink/[0.05]"
+          className="inline-flex min-h-10 items-center gap-2 rounded-control px-3 text-small font-semibold text-ink ring-1 ring-ink/15 hover:bg-ink/[0.05]"
         >
           {copied ? <Check aria-hidden className="size-4 text-store" strokeWidth={2} /> : <Copy aria-hidden className="size-4 text-store" strokeWidth={2} />}
           <span aria-live="polite">{copied ? "Copiado" : "Copiar enlace"}</span>
@@ -224,9 +224,9 @@ export function DeliveryPanel({ orderId, publicCode, status, steps, home, courie
         {steps.map((step, i) => (
           <StepButton key={step} step={step} primary={i === 0} />
         ))}
-        {steps[0] ? <p className="text-[13px] text-ink-soft">{DELIVERY_STEP_COPY[steps[0]].hint}</p> : null}
+        {steps[0] ? <p className="text-micro text-ink-soft">{DELIVERY_STEP_COPY[steps[0]].hint}</p> : null}
         {state.error ? (
-          <p role="alert" className="text-[13.5px] font-medium text-brand-deep">
+          <p role="alert" className="text-small font-medium text-brand-deep">
             {state.error}
           </p>
         ) : null}

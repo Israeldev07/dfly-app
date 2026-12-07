@@ -26,6 +26,16 @@
   --font-sans: var(--font-archivo), system-ui, sans-serif;
   --font-display: var(--font-archivo-black), var(--font-archivo), system-ui, sans-serif;
 
+  /* Escala de texto en rem (respeta el tamaño de letra que elige el usuario). Los textos chicos llevan un
+     poco de espaciado positivo para leerse mejor; los títulos grandes se ajustan en negativo en cada uso. */
+  --text-micro: 0.8125rem; /* 13px: notas, metadatos */
+  --text-micro--letter-spacing: 0.01em;
+  --text-small: 0.875rem; /* 14px: ayudas, errores, etiquetas */
+  --text-small--letter-spacing: 0.005em;
+  --text-body: 0.9375rem; /* 15px: texto de la interfaz */
+  --text-lead: 1rem; /* 16px: inputs y texto destacado */
+  --text-title: 1.0625rem; /* 17px: títulos de tarjeta */
+
   --radius-control: 8px;
   --radius-surface: 14px;
 
@@ -107,12 +117,19 @@
 /* Menú desplegable: sale de su botón (origen arriba a la derecha) con escala + opacidad.
    Transiciones, no keyframes, para que abrir/cerrar rápido se reoriente sin saltos. */
 @layer components {
+  /* En el celular el panel ocupa todo el ancho bajo la barra: crece desde arriba. Desde sm cuelga del
+     botón, a la derecha: crece desde esa esquina. */
   .menu-panel {
-    transform-origin: top right;
+    transform-origin: top center;
     transition:
       opacity 200ms var(--ease-out),
       transform 200ms var(--ease-out),
       visibility 0s linear 200ms;
+  }
+  @media (min-width: 40rem) {
+    .menu-panel {
+      transform-origin: top right;
+    }
   }
   .menu-panel[data-open="false"] {
     opacity: 0;
@@ -177,6 +194,20 @@
     }
   }
 
+  /* Barra superior: material translúcido; el contenido se ve pasar por debajo al desplazarse. */
+  .site-chrome {
+    background: rgb(242 242 242 / 0.78);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    backdrop-filter: blur(16px) saturate(180%);
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .site-chrome {
+      background: var(--color-paper);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
   /* Feedback de pulsación en botones primarios. */
   .press {
     transition:
@@ -185,6 +216,45 @@
   }
   .press:active:not(:disabled) {
     transform: scale(0.97);
+  }
+
+  /* Respuesta al toque en el resto de controles (en el celular no hay hover y el resaltado nativo está
+     apagado: sin esto, tocar no da ninguna señal). Se aplica al apoyar el dedo, no al soltarlo.
+     - botones y opciones elegibles: se achican un poco (base, ver abajo);
+     - .tap: enlaces con forma de tarjeta o botón;
+     - .tap-row: filas de listas y del menú, que ocupan todo el ancho: se oscurecen en vez de achicarse. */
+  .tap {
+    transition: transform 140ms var(--ease-out);
+  }
+  .tap:active {
+    transform: scale(0.98);
+  }
+  .tap-row:active {
+    background-color: rgb(38 38 38 / 0.08);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .press:active:not(:disabled),
+    .tap:active {
+      transform: none;
+      opacity: 0.8;
+    }
+  }
+}
+
+/* Especificidad cero (:where) y capa base: cualquier utilidad del propio botón manda sobre esto. */
+@layer base {
+  :where(button:not(.tap-row), [role="button"], summary, label:has(input:is([type="radio"], [type="checkbox"]))) {
+    transition: transform 140ms var(--ease-out);
+  }
+  :where(button:not(.tap-row, :disabled), [role="button"], summary, label:has(input:is([type="radio"], [type="checkbox"]))):active {
+    transform: scale(0.97);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where(button:not(.tap-row, :disabled), [role="button"], summary, label:has(input:is([type="radio"], [type="checkbox"]))):active {
+      transform: none;
+      opacity: 0.8;
+    }
   }
 }
 

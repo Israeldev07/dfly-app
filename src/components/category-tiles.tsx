@@ -21,7 +21,7 @@ export function CategoryTiles({ active }: { active: string }) {
               <Link
                 href={slug ? `/comercios?categoria=${slug}` : "/comercios"}
                 aria-current={isActive ? "page" : undefined}
-                className={`flex h-full flex-col items-center gap-1.5 rounded-surface p-1.5 pb-2 text-ink sm:p-2 sm:pb-2.5 no-underline transition-[box-shadow,background-color] duration-150 hover:shadow-lift ${
+                className={`tap flex h-full flex-col items-center gap-1.5 rounded-surface p-1.5 pb-2 text-ink sm:p-2 sm:pb-2.5 no-underline transition-[box-shadow,background-color] duration-150 hover:shadow-lift ${
                   isActive ? "bg-route/15 ring-2 ring-route" : "bg-surface ring-1 ring-line"
                 }`}
               >
@@ -39,7 +39,7 @@ export function CategoryTiles({ active }: { active: string }) {
                     <StoreGlyph className="size-1/2 text-store" />
                   )}
                 </span>
-                <span className="max-w-full text-center text-[12px] leading-tight font-semibold sm:text-[13px]">
+                <span className="max-w-full text-center text-micro leading-tight font-semibold sm:text-micro">
                   {label}
                 </span>
               </Link>

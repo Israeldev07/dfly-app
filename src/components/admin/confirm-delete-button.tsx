@@ -26,18 +26,18 @@ export function ConfirmDeleteButton({ action: serverAction, field, id, itemName,
       <input type="hidden" name={field} value={id} />
       {confirming ? (
         <span className="flex items-center gap-2">
-          <span className="hidden text-[13.5px] font-medium text-ink-soft sm:inline">{question}</span>
+          <span className="hidden text-small font-medium text-ink-soft sm:inline">{question}</span>
           <button
             type="submit"
             aria-label={`Sí, eliminar ${itemName}`}
-            className="inline-flex min-h-10 items-center rounded-control bg-brand px-3 text-[14px] font-semibold whitespace-nowrap text-white hover:bg-brand-deep"
+            className="inline-flex min-h-10 items-center rounded-control bg-brand px-3 text-small font-semibold whitespace-nowrap text-white hover:bg-brand-deep"
           >
             Sí, eliminar
           </button>
           <button
             type="button"
             onClick={() => setConfirming(false)}
-            className="inline-flex min-h-10 items-center rounded-control px-3 text-[14px] font-semibold text-ink ring-1 ring-ink/15 hover:bg-ink/[0.05]"
+            className="inline-flex min-h-10 items-center rounded-control px-3 text-small font-semibold text-ink ring-1 ring-ink/15 hover:bg-ink/[0.05]"
           >
             No
           </button>
@@ -49,13 +49,13 @@ export function ConfirmDeleteButton({ action: serverAction, field, id, itemName,
           aria-busy={pending || undefined}
           aria-label={`Eliminar ${itemName}`}
           onClick={() => setConfirming(true)}
-          className="inline-flex min-h-10 items-center rounded-control px-3 text-[14px] font-semibold whitespace-nowrap text-brand-deep ring-1 ring-brand/30 transition-colors duration-150 hover:bg-brand/[0.06] disabled:cursor-progress disabled:opacity-60"
+          className="inline-flex min-h-10 items-center rounded-control px-3 text-small font-semibold whitespace-nowrap text-brand-deep ring-1 ring-brand/30 transition-colors duration-150 hover:bg-brand/[0.06] disabled:cursor-progress disabled:opacity-60"
         >
           {pending ? "Eliminando…" : "Eliminar"}
         </button>
       )}
       {state.error ? (
-        <p role="alert" className="basis-full text-[13.5px] font-medium text-brand-deep">
+        <p role="alert" className="basis-full text-small font-medium text-brand-deep">
           {state.error}
         </p>
       ) : null}

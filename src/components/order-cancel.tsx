@@ -33,7 +33,7 @@ export function CancelMyOrder({ code }: { code: string }) {
         <button
           type="button"
           onClick={() => setConfirming(true)}
-          className="inline-flex h-12 w-full items-center justify-center rounded-control px-5 text-[15px] font-semibold text-brand-deep ring-1 ring-brand/40 transition-colors duration-150 hover:bg-brand/[0.06] sm:w-fit"
+          className="inline-flex h-12 w-full items-center justify-center rounded-control px-5 text-body font-semibold text-brand-deep ring-1 ring-brand/40 transition-colors duration-150 hover:bg-brand/[0.06] sm:w-fit"
         >
           Cancelar pedido
         </button>
@@ -44,7 +44,7 @@ export function CancelMyOrder({ code }: { code: string }) {
   return (
     <form action={action} className="flex flex-col gap-3 rounded-control bg-brand/[0.06] p-4">
       <input type="hidden" name="code" value={code} />
-      <p className="text-[15px] leading-snug">
+      <p className="text-body leading-snug">
         <span className="font-bold">¿Cancelar este pedido?</span> El comercio todavía no lo aceptó, así que se cancela al
         instante y no se te cobrará nada. No se puede deshacer.
       </p>
@@ -53,7 +53,7 @@ export function CancelMyOrder({ code }: { code: string }) {
         <button
           type="button"
           onClick={() => setConfirming(false)}
-          className="inline-flex h-[52px] items-center justify-center rounded-control px-5 text-[15px] font-semibold text-ink hover:bg-ink/[0.06]"
+          className="inline-flex h-[52px] items-center justify-center rounded-control px-5 text-body font-semibold text-ink hover:bg-ink/[0.06]"
         >
           No, mantener pedido
         </button>
@@ -70,7 +70,7 @@ function ConfirmCancelButton() {
       type="submit"
       disabled={pending}
       aria-busy={pending || undefined}
-      className="press inline-flex h-[52px] items-center justify-center gap-2 rounded-control bg-brand-deep px-6 text-[15px] font-bold text-white hover:bg-brand-deep/90 disabled:cursor-progress disabled:opacity-70"
+      className="press inline-flex h-[52px] items-center justify-center gap-2 rounded-control bg-brand-deep px-6 text-body font-bold text-white hover:bg-brand-deep/90 disabled:cursor-progress disabled:opacity-70"
     >
       {pending ? <LoaderCircle aria-hidden className="size-[18px] animate-spin motion-reduce:animate-none" /> : null}
       {pending ? "Cancelando…" : "Sí, cancelar pedido"}
@@ -81,7 +81,7 @@ function ConfirmCancelButton() {
 /** Aviso de los Términos y Condiciones para cancelaciones tardías. */
 export function LateCancelWarning() {
   return (
-    <p className="flex items-start gap-2.5 rounded-control bg-brand/[0.06] px-4 py-3 text-[14px] leading-snug text-ink/85">
+    <p className="flex items-start gap-2.5 rounded-control bg-brand/[0.06] px-4 py-3 text-small leading-snug text-ink/85">
       <TriangleAlert aria-hidden className="mt-0.5 size-[18px] flex-none text-brand-deep" strokeWidth={2} />
       <span>
         <span className="font-semibold text-ink">Tiempos y cobros:</span> si cancelas muy tarde (por ejemplo, cuando el
@@ -98,7 +98,7 @@ export function RequestCancelForm({ code }: { code: string }) {
 
   if (state.ok) {
     return (
-      <p role="status" className="flex items-start gap-2.5 text-[15px] leading-snug">
+      <p role="status" className="flex items-start gap-2.5 text-body leading-snug">
         <CheckCircle2 aria-hidden className="mt-0.5 size-5 flex-none text-route-deep" strokeWidth={2.25} />
         <span>
           <span className="font-semibold">Solicitud enviada.</span> La revisamos y te avisamos por WhatsApp si se pudo

@@ -13,7 +13,7 @@ const newOption = (): EditableOption => ({ key: newKey(), name: "", price: "" })
 const newGroup = (): EditableGroup => ({ key: newKey(), name: "", required: true, maxSelect: 1, options: [newOption(), newOption()] });
 
 const inputBase =
-  "rounded-control bg-surface text-[15px] text-ink ring-1 ring-ink/20 transition-shadow duration-150 outline-none placeholder:text-ink-soft hover:ring-ink/35 focus-visible:ring-2 focus-visible:ring-route-deep";
+  "rounded-control bg-surface text-body text-ink ring-1 ring-ink/20 transition-shadow duration-150 outline-none placeholder:text-ink-soft hover:ring-ink/35 focus-visible:ring-2 focus-visible:ring-route-deep";
 const input = `${inputBase} h-11 w-full px-3.5`;
 const iconButton =
   "inline-flex size-10 flex-none items-center justify-center rounded-control text-ink/60 transition-colors duration-150 hover:bg-ink/[0.06] hover:text-ink disabled:pointer-events-none disabled:opacity-30";
@@ -53,15 +53,15 @@ export function OptionGroupsEditor({ initial, error }: { initial: EditableGroup[
     <section aria-labelledby="acompanantes" className="flex flex-col gap-3">
       <input type="hidden" name="optionGroups" value={payload} />
       <div>
-        <h2 id="acompanantes" className="text-[16px] font-bold">
+        <h2 id="acompanantes" className="text-lead font-bold">
           Acompañantes y extras
         </h2>
-        <p className="text-[13.5px] text-ink-soft">
+        <p className="text-small text-ink-soft">
           Para no repetir el mismo plato: crea uno solo (p. ej. «Tilapia frita») y deja que el cliente elija con qué lo acompaña.
         </p>
       </div>
       {error ? (
-        <p role="alert" className="text-[13.5px] font-medium text-brand-deep">
+        <p role="alert" className="text-small font-medium text-brand-deep">
           {error}
         </p>
       ) : null}
@@ -72,7 +72,7 @@ export function OptionGroupsEditor({ initial, error }: { initial: EditableGroup[
             <li key={g.key} className="flex flex-col gap-3 py-4">
               <div className="flex items-end gap-2">
                 <label className="flex min-w-0 flex-1 flex-col gap-1">
-                  <span className="text-[13px] font-semibold text-ink-soft">Grupo {gi + 1}</span>
+                  <span className="text-micro font-semibold text-ink-soft">Grupo {gi + 1}</span>
                   <input
                     value={g.name}
                     onChange={(e) => updateGroup(g.key, { name: e.target.value })}
@@ -104,7 +104,7 @@ export function OptionGroupsEditor({ initial, error }: { initial: EditableGroup[
                 </button>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[14px]">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-small">
                 <label className="flex cursor-pointer items-center gap-2.5">
                   <input
                     type="checkbox"
@@ -140,7 +140,7 @@ export function OptionGroupsEditor({ initial, error }: { initial: EditableGroup[
                       className={`${input} min-w-0 flex-1`}
                     />
                     <div className="relative w-28 flex-none">
-                      <span aria-hidden className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[14px] text-ink-soft">
+                      <span aria-hidden className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-small text-ink-soft">
                         +$
                       </span>
                       <input
@@ -167,7 +167,7 @@ export function OptionGroupsEditor({ initial, error }: { initial: EditableGroup[
               <button
                 type="button"
                 onClick={() => updateGroup(g.key, { options: [...g.options, newOption()] })}
-                className="inline-flex min-h-10 w-fit items-center gap-1.5 px-1 text-[14px] font-semibold text-store hover:text-ink"
+                className="inline-flex min-h-10 w-fit items-center gap-1.5 px-1 text-small font-semibold text-store hover:text-ink"
               >
                 <Plus aria-hidden className="size-4" strokeWidth={2.25} />
                 Agregar opción
@@ -180,12 +180,12 @@ export function OptionGroupsEditor({ initial, error }: { initial: EditableGroup[
       <button
         type="button"
         onClick={() => setGroups((gs) => [...gs, newGroup()])}
-        className="inline-flex min-h-11 w-fit items-center gap-2 rounded-control px-4 text-[14px] font-semibold text-ink ring-1 ring-ink/15 transition-colors duration-150 hover:bg-ink/[0.05]"
+        className="inline-flex min-h-11 w-fit items-center gap-2 rounded-control px-4 text-small font-semibold text-ink ring-1 ring-ink/15 transition-colors duration-150 hover:bg-ink/[0.05]"
       >
         <Plus aria-hidden className="size-4" strokeWidth={2.25} />
         {groups.length === 0 ? "Agregar acompañantes" : "Agregar otro grupo"}
       </button>
-      <p className="text-[13px] text-ink-soft">El precio extra es opcional: déjalo vacío si no cambia el precio.</p>
+      <p className="text-micro text-ink-soft">El precio extra es opcional: déjalo vacío si no cambia el precio.</p>
     </section>
   );
 }

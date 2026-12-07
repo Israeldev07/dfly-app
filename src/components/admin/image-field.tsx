@@ -75,7 +75,7 @@ export function ImageField({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <span id={`${id}-label`} className="text-[14px] font-semibold text-ink">
+      <span id={`${id}-label`} className="text-small font-semibold text-ink">
         {label}
       </span>
       <div className="flex items-center gap-4">
@@ -109,7 +109,7 @@ export function ImageField({
           <button
             type="button"
             onClick={() => inputRef.current?.click()}
-            className="min-h-10 rounded-control px-3 text-[14px] font-semibold text-ink ring-1 ring-ink/15 transition-colors duration-150 hover:bg-ink/[0.05]"
+            className="min-h-10 rounded-control px-3 text-small font-semibold text-ink ring-1 ring-ink/15 transition-colors duration-150 hover:bg-ink/[0.05]"
           >
             {shown ? "Cambiar foto" : "Subir foto"}
           </button>
@@ -117,7 +117,7 @@ export function ImageField({
             <button
               type="button"
               onClick={clearPick}
-              className="inline-flex min-h-10 items-center gap-1.5 px-1 text-[14px] font-medium text-ink-soft hover:text-ink"
+              className="inline-flex min-h-10 items-center gap-1.5 px-1 text-small font-medium text-ink-soft hover:text-ink"
             >
               <Undo2 aria-hidden className="size-4" strokeWidth={2} />
               Descartar la nueva
@@ -126,7 +126,7 @@ export function ImageField({
             <button
               type="button"
               onClick={() => setRemoved(true)}
-              className="inline-flex min-h-10 items-center gap-1.5 px-1 text-[14px] font-medium text-brand hover:text-brand-deep"
+              className="inline-flex min-h-10 items-center gap-1.5 px-1 text-small font-medium text-brand hover:text-brand-deep"
             >
               <Trash2 aria-hidden className="size-4" strokeWidth={2} />
               Quitar foto
@@ -135,7 +135,7 @@ export function ImageField({
             <button
               type="button"
               onClick={() => setRemoved(false)}
-              className="inline-flex min-h-10 items-center gap-1.5 px-1 text-[14px] font-medium text-ink-soft hover:text-ink"
+              className="inline-flex min-h-10 items-center gap-1.5 px-1 text-small font-medium text-ink-soft hover:text-ink"
             >
               <Undo2 aria-hidden className="size-4" strokeWidth={2} />
               Mantener la foto
@@ -144,7 +144,7 @@ export function ImageField({
         </div>
       </div>
       {removed && !preview ? <input type="hidden" name="removeImage" value="on" /> : null}
-      <p id={`${id}-msg`} className={message ? "text-[13.5px] font-medium text-brand-deep" : "text-[13px] text-ink-soft"}>
+      <p id={`${id}-msg`} className={message ? "text-small font-medium text-brand-deep" : "text-micro text-ink-soft"}>
         {preparing ? "Preparando la foto…" : (message ?? (removed && !preview ? "La foto se quitará al guardar." : hint))}
       </p>
     </div>

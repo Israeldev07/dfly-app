@@ -38,6 +38,7 @@ export function RegisterForm({ callbackUrl }: { callbackUrl?: string }) {
       <Field
         label="Correo"
         name="email"
+        check="email"
         type="email"
         autoComplete="email"
         inputMode="email"
@@ -48,6 +49,7 @@ export function RegisterForm({ callbackUrl }: { callbackUrl?: string }) {
       <Field
         label="Celular (WhatsApp)"
         name="phone"
+        check="phone"
         type="tel"
         autoComplete="tel-national"
         inputMode="tel"
@@ -60,6 +62,7 @@ export function RegisterForm({ callbackUrl }: { callbackUrl?: string }) {
       <Field
         label="Contraseña"
         name="password"
+        check="password"
         type="password"
         autoComplete="new-password"
         required
@@ -69,7 +72,7 @@ export function RegisterForm({ callbackUrl }: { callbackUrl?: string }) {
       />
 
       <div className="flex flex-col gap-1.5">
-        <label className="flex cursor-pointer items-start gap-3 text-[14px] leading-snug text-ink">
+        <label className="flex cursor-pointer items-start gap-3 text-small leading-snug text-ink">
           <input
             type="checkbox"
             name="whatsappOptIn"
@@ -83,13 +86,13 @@ export function RegisterForm({ callbackUrl }: { callbackUrl?: string }) {
           Acepto recibir por WhatsApp la confirmación y el estado de mis pedidos.
         </label>
         {optInError ? (
-          <p id="optin-error" className="pl-8 text-[13.5px] font-medium text-brand-deep">
+          <p id="optin-error" className="pl-8 text-small font-medium text-brand-deep">
             {optInError}
           </p>
         ) : null}
       </div>
 
-      <p className="text-[13.5px] leading-snug text-ink-soft">
+      <p className="text-small leading-snug text-ink-soft">
         Al crear tu cuenta confirmas que eres mayor de 18 años, aceptas los{" "}
         <a href="/terminos" target="_blank" className="font-semibold text-store underline underline-offset-2">
           Términos y condiciones

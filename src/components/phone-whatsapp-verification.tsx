@@ -71,7 +71,7 @@ export function PhoneWhatsAppVerification({ phone, verified: initialVerified }: 
   if (verified && !editing) {
     return (
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <p role="status" className="flex items-center gap-2 text-[15px]">
+        <p role="status" className="flex items-center gap-2 text-body">
           <CheckCircle2 aria-hidden className="size-[18px] flex-none text-route-deep" strokeWidth={2.25} />
           <span>
             <span className="tabular font-semibold">{displayPhone(shownPhone)}</span>
@@ -86,7 +86,7 @@ export function PhoneWhatsAppVerification({ phone, verified: initialVerified }: 
   if (waiting && session.link) {
     return (
       <div className="flex flex-col gap-4">
-        <ol className="flex list-decimal flex-col gap-1 pl-5 text-[14.5px]">
+        <ol className="flex list-decimal flex-col gap-1 pl-5 text-body">
           <li>Abre WhatsApp en el celular que quieres registrar.</li>
           <li>Envía el mensaje tal como aparece, sin cambiar el código.</li>
         </ol>
@@ -94,22 +94,22 @@ export function PhoneWhatsAppVerification({ phone, verified: initialVerified }: 
           href={session.link}
           target="_blank"
           rel="noopener noreferrer"
-          className="press inline-flex h-[52px] w-full items-center justify-center gap-2 rounded-control bg-route px-6 text-[15px] font-bold text-ink no-underline hover:bg-route-deep sm:w-72"
+          className="press inline-flex h-[52px] w-full items-center justify-center gap-2 rounded-control bg-route px-6 text-body font-bold text-ink no-underline hover:bg-route-deep sm:w-72"
         >
           <MessageCircle aria-hidden className="size-[18px]" strokeWidth={2.25} />
           Abrir WhatsApp
         </a>
-        <p role="status" aria-live="polite" className="flex items-center gap-2 text-[14.5px] font-semibold">
+        <p role="status" aria-live="polite" className="flex items-center gap-2 text-body font-semibold">
           <LoaderCircle aria-hidden className="size-[18px] flex-none animate-spin text-route-deep motion-reduce:animate-none" />
           Esperando tu mensaje… Esta página se actualiza sola.
         </p>
-        <div className="flex flex-col gap-1.5 text-[13px] text-ink-soft">
+        <div className="flex flex-col gap-1.5 text-micro text-ink-soft">
           <p>
             ¿No se abre WhatsApp? Envía este mensaje al{" "}
             <span className="tabular font-semibold whitespace-nowrap text-ink">{displayPhone(session.businessPhone ?? "")}</span>.
             Vence en 10 minutos.
           </p>
-          <p className="rounded-control bg-paper px-3 py-2 font-mono text-[13px] break-words text-ink select-all">{session.text}</p>
+          <p className="rounded-control bg-paper px-3 py-2 font-mono text-micro break-words text-ink select-all">{session.text}</p>
         </div>
         <form action={startAction}>
           <LinkButton type="submit">Generar otro código</LinkButton>
@@ -121,7 +121,7 @@ export function PhoneWhatsAppVerification({ phone, verified: initialVerified }: 
   return (
     <form action={startAction} noValidate className="flex flex-col gap-4">
       <FormError message={session.error ?? (expired ? "El código venció sin recibir tu mensaje. Genera uno nuevo." : undefined)} />
-      <p className="text-[14.5px] text-ink-soft">
+      <p className="text-body text-ink-soft">
         Envíanos un mensaje por WhatsApp desde tu celular y quedará verificado. Ahí mismo te avisaremos del estado de tus
         pedidos; el comercio nunca ve tu número.
       </p>

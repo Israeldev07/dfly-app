@@ -12,7 +12,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
       {state.error ? (
         <div className="flex flex-col gap-2">
           <FormError message={state.error} />
-          <Link href="/recuperar" className="w-fit text-[14px] font-semibold text-brand underline hover:text-brand-deep">
+          <Link href="/recuperar" className="w-fit text-small font-semibold text-brand underline hover:text-brand-deep">
             Pedir un enlace nuevo
           </Link>
         </div>
@@ -21,6 +21,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
       <Field
         label="Contraseña nueva"
         name="password"
+        check="password"
         type="password"
         autoComplete="new-password"
         required

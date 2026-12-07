@@ -23,25 +23,25 @@ export default async function HelpOrderPage({ params }: PageProps<"/ayuda/pedido
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-4 pt-8 pb-20 sm:px-8 sm:pt-12">
       <Link
         href="/ayuda"
-        className="inline-flex w-fit items-center gap-2 text-[14px] font-medium text-ink/70 no-underline hover:text-ink"
+        className="inline-flex w-fit items-center gap-2 text-small font-medium text-ink/70 no-underline hover:text-ink"
       >
         <ArrowLeft aria-hidden className="size-4" strokeWidth={2} />
         Centro de ayuda
       </Link>
 
       <div className="flex flex-col gap-2">
-        <p className="text-[14px] font-medium text-ink-soft">Problemas con un pedido</p>
-        <h1 className="font-display text-[32px] leading-none tracking-[-0.03em] sm:text-[40px]">
+        <p className="text-small font-medium text-ink-soft">Problemas con un pedido</p>
+        <h1 className="font-display text-[2rem] leading-[1.05] tracking-[-0.03em] sm:text-[2.5rem]">
           Pedido <span className="tabular">#{order.publicCode}</span>
         </h1>
-        <p className="text-[15px] text-ink-soft">
+        <p className="text-body text-ink-soft">
           {order.store.name} · {STATUS_COPY[order.status].label} ·{" "}
           <span className="tabular">{formatUsd(order.totalCents)}</span>
         </p>
       </div>
 
       <section aria-labelledby="cancelar" className="flex flex-col gap-4 rounded-surface bg-surface p-5 ring-1 ring-line sm:p-7">
-        <h2 id="cancelar" className="text-[18px] font-bold">
+        <h2 id="cancelar" className="text-[1.125rem] font-bold">
           Cancelar
         </h2>
         <OrderCancelOptions

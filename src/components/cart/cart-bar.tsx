@@ -30,16 +30,16 @@ export function CartBar() {
         <span className="flex min-w-0 items-center gap-3">
           <span className="relative flex-none">
             <ShoppingBag aria-hidden className="size-6 text-route" strokeWidth={1.75} />
-            <span className="tabular absolute -top-1.5 -right-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-[11px] font-bold text-paper">
+            <span className="tabular absolute -top-1.5 -right-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-[0.6875rem] font-bold text-paper">
               {count}
             </span>
           </span>
           <span className="min-w-0">
-            <span className="block text-[15px] font-bold">Ver carrito</span>
-            {store ? <span className="block truncate text-[12.5px] text-paper/70">{store.name}</span> : null}
+            <span className="block text-body font-bold">Ver carrito</span>
+            {store ? <span className="block truncate text-micro text-paper/70">{store.name}</span> : null}
           </span>
         </span>
-        <span className="tabular flex-none text-[16px] font-bold">{formatUsd(subtotalCents)}</span>
+        <span className="tabular flex-none text-lead font-bold">{formatUsd(subtotalCents)}</span>
       </Link>
     </div>
   );

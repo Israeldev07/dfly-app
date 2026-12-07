@@ -14,6 +14,7 @@ export function LoginForm({ callbackUrl }: { callbackUrl?: string }) {
       <Field
         label="Correo"
         name="email"
+        check="email"
         type="email"
         autoComplete="email"
         inputMode="email"
@@ -31,7 +32,7 @@ export function LoginForm({ callbackUrl }: { callbackUrl?: string }) {
       />
       <Link
         href="/recuperar"
-        className="-mt-1 inline-flex min-h-11 w-fit items-center text-[14px] font-semibold text-brand underline underline-offset-2 hover:text-brand-deep"
+        className="-mt-1 inline-flex min-h-11 w-fit items-center text-small font-semibold text-brand underline underline-offset-2 hover:text-brand-deep"
       >
         ¿Olvidaste tu contraseña?
       </Link>

@@ -11,11 +11,11 @@ export function ForgotPasswordForm() {
   if (state.done) {
     return (
       <div role="status" className="flex flex-col gap-3">
-        <p className="flex items-center gap-2 text-[16px] font-bold">
+        <p className="flex items-center gap-2 text-lead font-bold">
           <MailCheck aria-hidden className="size-5 flex-none text-route-deep" strokeWidth={2.25} />
           Revisa tu correo
         </p>
-        <p className="text-[15px] leading-relaxed">
+        <p className="text-body leading-relaxed">
           Si <span className="font-semibold [overflow-wrap:anywhere]">{state.values?.email}</span> tiene una cuenta en Dfly, te llegará
           un enlace en unos minutos. Vence en 30 minutos y sirve una sola vez. Si no lo ves, revisa la carpeta de spam.
         </p>
@@ -29,6 +29,7 @@ export function ForgotPasswordForm() {
       <Field
         label="Correo"
         name="email"
+        check="email"
         type="email"
         autoComplete="email"
         inputMode="email"

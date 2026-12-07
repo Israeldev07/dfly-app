@@ -55,10 +55,10 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/pe
       />
 
       <div className="flex flex-col gap-2">
-        <p className="text-[14px] font-medium text-ink-soft">
+        <p className="text-small font-medium text-ink-soft">
           Pedido <span className="tabular font-bold text-ink">#{order.publicCode}</span> · {order.store.name}
         </p>
-        <h1 className="font-display text-[32px] leading-none tracking-[-0.03em] text-balance sm:text-[40px]">
+        <h1 className="font-display text-[2rem] leading-[1.05] tracking-[-0.03em] text-balance sm:text-[2.5rem]">
           {nuevo === "1" && waiting ? "¡Pedido enviado!" : copy.label}
         </h1>
       </div>
@@ -83,8 +83,8 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/pe
             <LoaderCircle aria-hidden className="size-7 flex-none animate-spin text-store motion-reduce:animate-none" strokeWidth={2} />
           )}
           <div>
-            <p className={arrived ? "text-[20px] font-bold" : "text-[17px] font-bold"}>{copy.label}</p>
-            <p className="text-[15px] text-ink/75">{copy.detail}</p>
+            <p className={arrived ? "text-[1.25rem] font-bold" : "text-title font-bold"}>{copy.label}</p>
+            <p className="text-body text-ink/75">{copy.detail}</p>
           </div>
         </div>
 
@@ -96,7 +96,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/pe
                   className={`h-1.5 rounded-full transition-colors duration-500 ${i <= reached ? "bg-route" : "bg-ink/10"}`}
                   aria-hidden
                 />
-                <span className={`text-[12.5px] font-medium ${i <= reached ? "text-ink" : "text-ink-soft"}`}>
+                <span className={`text-micro font-medium ${i <= reached ? "text-ink" : "text-ink-soft"}`}>
                   {step}
                   {i <= reached ? <span className="sr-only"> (completado)</span> : null}
                 </span>
@@ -105,7 +105,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/pe
           </ol>
         ) : null}
 
-        <p className="flex items-center gap-2 text-[13.5px] text-ink-soft">
+        <p className="flex items-center gap-2 text-small text-ink-soft">
           <MessageCircle aria-hidden className="size-4 text-store" strokeWidth={2} />
           También te avisamos por WhatsApp. Esta página se actualiza sola.
         </p>
@@ -114,36 +114,36 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/pe
       </section>
 
       <section className="flex flex-col gap-4 rounded-surface bg-surface p-5 ring-1 ring-line sm:p-7">
-        <h2 className="text-[17px] font-bold">Detalle</h2>
+        <h2 className="text-title font-bold">Detalle</h2>
         <ul className="flex flex-col gap-2.5">
           {order.items.map((item) => (
-            <li key={item.id} className="flex justify-between gap-3 text-[15px]">
+            <li key={item.id} className="flex justify-between gap-3 text-body">
               <span>
                 <span className="tabular font-semibold">{item.quantity} ×</span> {item.nameSnapshot}
-                {item.optionsSummary ? <span className="block text-[13px] text-ink-soft">{item.optionsSummary}</span> : null}
+                {item.optionsSummary ? <span className="block text-micro text-ink-soft">{item.optionsSummary}</span> : null}
               </span>
               <span className="tabular">{formatUsd(item.unitPriceCents * item.quantity)}</span>
             </li>
           ))}
         </ul>
-        <dl className="flex flex-col gap-1.5 border-t border-line pt-3 text-[15px]">
+        <dl className="flex flex-col gap-1.5 border-t border-line pt-3 text-body">
           <div className="flex justify-between">
             <dt className="text-ink-soft">Envío</dt>
             <dd className="tabular">{formatUsd(order.deliveryFeeCents)}</dd>
           </div>
-          <div className="flex justify-between text-[17px] font-bold">
+          <div className="flex justify-between text-title font-bold">
             <dt>Total · {order.paymentMethod === "CASH" ? "Efectivo" : "Transferencia"}</dt>
             <dd className="tabular">{formatUsd(order.totalCents)}</dd>
           </div>
         </dl>
-        <p className="border-t border-line pt-3 text-[14px] text-ink/75">
+        <p className="border-t border-line pt-3 text-small text-ink/75">
           <span className="font-semibold text-ink">Entrega:</span> {order.deliveryAddress}
         </p>
       </section>
 
       {customerCanCancelNow(order.status) || customerCanRequestCancel(order.status, order.store.category) || order.cancellationRequest ? (
         <section aria-labelledby="cancelar" className="flex flex-col gap-3 rounded-surface bg-surface p-5 ring-1 ring-line sm:p-7">
-          <h2 id="cancelar" className="text-[17px] font-bold">
+          <h2 id="cancelar" className="text-title font-bold">
             ¿Necesitas cancelarlo?
           </h2>
           <OrderCancelOptions

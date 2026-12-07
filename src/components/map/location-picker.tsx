@@ -69,14 +69,14 @@ export function LocationPicker({ initial, error, onLocated }: Props) {
     <div className="flex flex-col gap-2.5">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <span className="flex flex-col gap-0.5">
-          <span className="text-[14px] font-semibold">Ubicación en el mapa</span>
-          <span className="text-[13px] text-ink-soft">Toca el mapa o arrastra el pin hasta tu puerta.</span>
+          <span className="text-small font-semibold">Ubicación en el mapa</span>
+          <span className="text-micro text-ink-soft">Toca el mapa o arrastra el pin hasta tu puerta.</span>
         </span>
         <button
           type="button"
           onClick={useMyLocation}
           disabled={locating}
-          className="inline-flex min-h-10 items-center gap-2 rounded-control px-3.5 text-[14px] font-semibold text-store ring-1 ring-store/30 transition-colors duration-150 hover:bg-store/[0.06] disabled:cursor-progress disabled:opacity-70"
+          className="inline-flex min-h-10 items-center gap-2 rounded-control px-3.5 text-small font-semibold text-store ring-1 ring-store/30 transition-colors duration-150 hover:bg-store/[0.06] disabled:cursor-progress disabled:opacity-70"
         >
           {locating ? (
             <LoaderCircle aria-hidden className="size-4 animate-spin motion-reduce:animate-none" />
@@ -105,7 +105,7 @@ export function LocationPicker({ initial, error, onLocated }: Props) {
           const c = centerRef.current?.();
           if (c) pick(c);
         }}
-        className="inline-flex min-h-10 w-fit items-center gap-2 rounded-control px-3 text-[14px] font-semibold text-ink ring-1 ring-ink/15 hover:bg-ink/[0.05]"
+        className="inline-flex min-h-10 w-fit items-center gap-2 rounded-control px-3 text-small font-semibold text-ink ring-1 ring-ink/15 hover:bg-ink/[0.05]"
       >
         <LocateFixed aria-hidden className="size-4 text-store" strokeWidth={2} />
         Marcar el centro del mapa
@@ -116,7 +116,7 @@ export function LocationPicker({ initial, error, onLocated }: Props) {
 
       <p
         role={message ? "alert" : undefined}
-        className={`flex items-center gap-1.5 text-[13.5px] ${message ? "font-medium text-brand-deep" : "text-ink-soft"}`}
+        className={`flex items-center gap-1.5 text-small ${message ? "font-medium text-brand-deep" : "text-ink-soft"}`}
       >
         <MapPin aria-hidden className="size-4 flex-none" strokeWidth={2} />
         {message ?? (point ? "Listo: el repartidor llegará a este punto." : "Aún no marcas el lugar de entrega.")}

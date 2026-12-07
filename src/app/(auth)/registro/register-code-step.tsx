@@ -37,11 +37,11 @@ export function RegisterCodeStep({ pending, callbackUrl, onChangeEmail }: Props)
   return (
     <form action={action} noValidate className="flex flex-col gap-4">
       <div role="status" className="flex flex-col gap-2">
-        <p className="flex items-center gap-2 text-[16px] font-bold">
+        <p className="flex items-center gap-2 text-lead font-bold">
           <MailCheck aria-hidden className="size-5 flex-none text-route-deep" strokeWidth={2.25} />
           Revisa tu correo
         </p>
-        <p className="text-[15px] leading-relaxed">
+        <p className="text-body leading-relaxed">
           Enviamos un código de 6 dígitos a <span className="font-semibold [overflow-wrap:anywhere]">{pending.email}</span>. Escríbelo
           para entrar.
         </p>

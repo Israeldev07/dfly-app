@@ -13,7 +13,7 @@ export function ProfileForm({ name }: { name: string }) {
     <form action={action} noValidate className="flex flex-col gap-4">
       <Field label="Nombre" name="name" autoComplete="name" defaultValue={v.name} required error={state.fieldErrors?.name} />
       {state.ok ? (
-        <p role="status" className="flex items-center gap-2 text-[14px] font-medium text-route-deep">
+        <p role="status" className="flex items-center gap-2 text-small font-medium text-route-deep">
           <CheckCircle2 aria-hidden className="size-4" strokeWidth={2.25} />
           Datos guardados.
         </p>

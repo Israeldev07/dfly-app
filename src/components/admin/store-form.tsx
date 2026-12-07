@@ -80,6 +80,7 @@ export function StoreForm({ storeId, initial = EMPTY }: { storeId?: string; init
         <Field
           label="WhatsApp del comercio"
           name="whatsappPhone"
+          check="phone"
           type="tel"
           inputMode="tel"
           placeholder="099 123 4567"
@@ -118,13 +119,13 @@ export function StoreForm({ storeId, initial = EMPTY }: { storeId?: string; init
         key={String(isActive)}
       />
       {state.ok ? (
-        <p role="status" className="flex items-center gap-2 text-[14px] font-medium text-route-deep">
+        <p role="status" className="flex items-center gap-2 text-small font-medium text-route-deep">
           <CheckCircle2 aria-hidden className="size-4" strokeWidth={2.25} />
           {state.redirectTo ? "Comercio creado. Abriendo su ficha…" : "Cambios guardados."}
         </p>
       ) : null}
       {stuck ? (
-        <p role="alert" className="text-[14px] font-medium text-brand-deep">
+        <p role="alert" className="text-small font-medium text-brand-deep">
           La página no termina de abrir. El comercio ya quedó guardado: no lo vuelvas a crear. Contacta con el servicio
           técnico para que lo revise.
         </p>

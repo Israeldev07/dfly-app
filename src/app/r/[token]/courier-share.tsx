@@ -169,12 +169,12 @@ export function CourierShare({ token, home }: { token: string; home: MapPoint | 
       />
 
       {status.kind === "ended" ? (
-        <p role="status" className="text-[15px] font-semibold">
+        <p role="status" className="text-body font-semibold">
           Este pedido ya terminó. Puedes cerrar esta página.
         </p>
       ) : sharing ? (
         <div className="flex flex-col gap-2">
-          <p role="status" className="flex items-center gap-2 text-[15px] font-semibold text-store">
+          <p role="status" className="flex items-center gap-2 text-body font-semibold text-store">
             {status.kind === "starting" ? (
               <LoaderCircle aria-hidden className="size-4 animate-spin motion-reduce:animate-none" />
             ) : (
@@ -182,7 +182,7 @@ export function CourierShare({ token, home }: { token: string; home: MapPoint | 
             )}
             {status.kind === "starting" ? "Buscando tu ubicación…" : "Compartiendo tu ubicación con Dfly"}
           </p>
-          <p className="text-[13.5px] text-ink-soft">Deja esta página abierta y la pantalla encendida hasta entregar.</p>
+          <p className="text-small text-ink-soft">Deja esta página abierta y la pantalla encendida hasta entregar.</p>
           <button
             type="button"
             onClick={() => {
@@ -190,7 +190,7 @@ export function CourierShare({ token, home }: { token: string; home: MapPoint | 
               rememberSharing(null);
               setStatus({ kind: "idle" });
             }}
-            className="inline-flex h-11 w-fit items-center gap-2 rounded-control px-4 text-[15px] font-semibold text-ink ring-1 ring-ink/20 hover:bg-ink/[0.05]"
+            className="inline-flex h-11 w-fit items-center gap-2 rounded-control px-4 text-body font-semibold text-ink ring-1 ring-ink/20 hover:bg-ink/[0.05]"
           >
             <NavigationOff aria-hidden className="size-4" strokeWidth={2} />
             Dejar de compartir
@@ -201,17 +201,17 @@ export function CourierShare({ token, home }: { token: string; home: MapPoint | 
           <button
             type="button"
             onClick={start}
-            className="press inline-flex h-12 items-center justify-center gap-2 rounded-control bg-route px-5 text-[16px] font-bold text-ink hover:bg-route-deep"
+            className="press inline-flex h-12 items-center justify-center gap-2 rounded-control bg-route px-5 text-lead font-bold text-ink hover:bg-route-deep"
           >
             <Navigation aria-hidden className="size-[18px]" strokeWidth={2} />
             Compartir mi ubicación
           </button>
           {status.kind === "error" ? (
-            <p role="alert" className="text-[13.5px] font-medium text-brand-deep">
+            <p role="alert" className="text-small font-medium text-brand-deep">
               {status.message}
             </p>
           ) : (
-            <p className="text-[13.5px] text-ink-soft">Así Dfly ve cuándo llegas y avisa al cliente que salga.</p>
+            <p className="text-small text-ink-soft">Así Dfly ve cuándo llegas y avisa al cliente que salga.</p>
           )}
         </div>
       )}

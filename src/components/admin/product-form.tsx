@@ -58,7 +58,7 @@ export function ProductForm({ storeId, productId, initial = EMPTY }: { storeId: 
         key={String(isAvailable)}
       />
       {state.redirectTo ? (
-        <p role="status" className="flex items-center gap-2 text-[14px] font-medium text-route-deep">
+        <p role="status" className="flex items-center gap-2 text-small font-medium text-route-deep">
           <CheckCircle2 aria-hidden className="size-4" strokeWidth={2.25} />
           Producto guardado.
           <Link href={state.redirectTo} replace className="text-ink underline">

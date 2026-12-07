@@ -4,7 +4,7 @@ import { z } from "zod";
 export const emailSchema = z.string().trim().toLowerCase().pipe(z.email("Ingresa un email válido"));
 
 /** bcrypt solo usa los primeros 72 bytes: con acentos o emojis, 72 caracteres pueden ser más. */
-const passwordSchema = z
+export const passwordSchema = z
   .string()
   .min(8, "Mínimo 8 caracteres")
   .refine((v) => new TextEncoder().encode(v).length <= 72, "Máximo 72 caracteres (menos si usas acentos o emojis)");

@@ -21,7 +21,7 @@ export function AdminNav() {
               <Link
                 href={l.href}
                 aria-current={active ? "page" : undefined}
-                className="relative flex min-h-11 items-center px-3.5 text-[15px] font-semibold text-ink-soft no-underline transition-colors duration-150 hover:text-ink aria-[current=page]:text-ink"
+                className="relative flex min-h-11 items-center px-3.5 text-body font-semibold text-ink-soft no-underline transition-colors duration-150 hover:text-ink aria-[current=page]:text-ink"
               >
                 {l.label}
                 <span

@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { BellRing, Check, LoaderCircle } from "lucide-react";
+import { isIOS, isStandalone } from "@/components/install/install-state";
 import { savePushSubscriptionAction } from "@/modules/messaging/push-actions";
 
 const PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
 
-type State = "checking" | "unsupported" | "idle" | "subscribing" | "subscribed" | "denied" | "error";
+type State = "checking" | "unsupported" | "ios-install" | "idle" | "subscribing" | "subscribed" | "denied" | "error";
 
 function urlBase64ToUint8Array(base64: string) {
   const padded = (base64 + "=".repeat((4 - (base64.length % 4)) % 4)).replace(/-/g, "+").replace(/_/g, "/");
@@ -38,8 +39,10 @@ export function DeliveredPushOptIn() {
   useEffect(() => {
     let cancelled = false;
     async function check() {
-      if (!PUBLIC_KEY || !("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
-        return "unsupported" as const;
+      if (!PUBLIC_KEY) return "unsupported" as const;
+      if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+        // iPhone solo permite notificaciones con Dfly instalada en la pantalla de inicio.
+        return isIOS() && !isStandalone() ? ("ios-install" as const) : ("unsupported" as const);
       }
       if (Notification.permission === "denied") return "denied" as const;
       // Solo se mira si ya hay un service worker: se instala al pulsar "Avisarme", no al abrir la página.
@@ -94,9 +97,18 @@ export function DeliveredPushOptIn() {
 
   if (state === "checking" || state === "unsupported") return null;
 
+  if (state === "ios-install") {
+    return (
+      <p className="text-micro text-ink-soft">
+        ¿Quieres un aviso cuando te entreguen? En iPhone, instala Dfly: toca Compartir y luego “Agregar a inicio”, y
+        abre tu pedido desde ahí.
+      </p>
+    );
+  }
+
   if (state === "subscribed") {
     return (
-      <p className="flex items-center gap-2 rounded-control bg-store/[0.07] px-4 py-3 text-[14px] font-medium text-ink">
+      <p className="flex items-center gap-2 rounded-control bg-store/[0.07] px-4 py-3 text-small font-medium text-ink">
         <Check aria-hidden className="size-4 flex-none text-store" strokeWidth={2.25} />
         Te enviaremos una notificación a este dispositivo cuando te entreguen el pedido.
       </p>
@@ -105,7 +117,7 @@ export function DeliveredPushOptIn() {
 
   if (state === "denied") {
     return (
-      <p className="text-[13px] text-ink-soft">
+      <p className="text-micro text-ink-soft">
         Las notificaciones de Dfly están bloqueadas en este navegador. Si quieres recibirlas, actívalas en los
         ajustes del sitio.
       </p>
@@ -118,7 +130,7 @@ export function DeliveredPushOptIn() {
         type="button"
         onClick={subscribe}
         disabled={state === "subscribing"}
-        className="press inline-flex min-h-12 w-fit items-center gap-2 rounded-control px-4 text-[15px] font-semibold text-ink ring-1 ring-ink/20 hover:ring-ink/40 disabled:cursor-progress disabled:opacity-70"
+        className="press inline-flex min-h-12 w-fit items-center gap-2 rounded-control px-4 text-body font-semibold text-ink ring-1 ring-ink/20 hover:ring-ink/40 disabled:cursor-progress disabled:opacity-70"
       >
         {state === "subscribing" ? (
           <LoaderCircle aria-hidden className="size-[18px] animate-spin motion-reduce:animate-none" />
@@ -128,7 +140,7 @@ export function DeliveredPushOptIn() {
         Avisarme cuando me entreguen
       </button>
       {state === "error" ? (
-        <p role="alert" className="text-[13px] font-medium text-brand-deep">
+        <p role="alert" className="text-micro font-medium text-brand-deep">
           No pudimos activar las notificaciones. Inténtalo de nuevo.
         </p>
       ) : null}

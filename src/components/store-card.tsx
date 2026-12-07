@@ -17,11 +17,11 @@ export function StoreCard({ store }: { store: PublicStore }) {
         glyphClassName="size-14"
       />
       <div className="flex min-w-0 flex-col gap-1.5 px-1 pb-1">
-        <h3 className="truncate font-display text-[20px] leading-tight tracking-[-0.02em]">{store.name}</h3>
-        <p className="text-[13.5px] leading-snug text-ink/70">
+        <h3 className="truncate font-display text-[1.25rem] leading-tight tracking-[-0.02em]">{store.name}</h3>
+        <p className="text-small leading-snug text-ink/70">
           {categoryLabel(store.category)} · {store.sector}
         </p>
-        <p className="text-[13.5px] font-semibold text-store">Entrega en {store.etaMinutes} min</p>
+        <p className="text-small font-semibold text-store">Entrega en {store.etaMinutes} min</p>
       </div>
     </Link>
   );

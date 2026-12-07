@@ -19,7 +19,7 @@ export function OrderCancelOptions({ code, status, category, request, place }: P
 
   if (request?.status === "PENDING") {
     return (
-      <p className="text-[15px] leading-snug">
+      <p className="text-body leading-snug">
         <span className="font-semibold">Solicitaste cancelar este pedido.</span> Lo estamos revisando y te avisamos por
         WhatsApp.
       </p>
@@ -27,7 +27,7 @@ export function OrderCancelOptions({ code, status, category, request, place }: P
   }
   if (request?.status === "REJECTED") {
     return (
-      <p className="text-[15px] leading-snug">
+      <p className="text-body leading-snug">
         <span className="font-semibold">Tu solicitud de cancelación no fue aprobada.</span> Si tienes dudas,
         escríbenos por WhatsApp.
       </p>
@@ -37,7 +37,7 @@ export function OrderCancelOptions({ code, status, category, request, place }: P
   if (customerCanRequestCancel(status, category)) {
     if (place === "help") return <RequestCancelForm code={code} />;
     return (
-      <p className="text-[15px] leading-snug">
+      <p className="text-body leading-snug">
         {pickedUpByCourier(status)
           ? "Tu pedido ya va en camino, así que no se puede cancelar al instante. Dfly revisará si se puede devolver."
           : "El comercio ya lo aceptó, así que no se puede cancelar al instante."}{" "}
@@ -50,7 +50,7 @@ export function OrderCancelOptions({ code, status, category, request, place }: P
 
   if (place !== "help") return null;
   return (
-    <p className="text-[15px] text-ink-soft">
+    <p className="text-body text-ink-soft">
       {pickedUpByCourier(status)
         ? "Tu pedido ya va en camino y la comida preparada no se puede devolver, así que ya no se puede cancelar. Si hay un problema, escríbenos por WhatsApp."
         : "Este pedido ya terminó, así que no se puede cancelar."}

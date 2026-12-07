@@ -22,13 +22,13 @@ export default async function OrdersPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-4 pt-8 pb-20 sm:px-8 sm:pt-12">
-      <h1 className="font-display text-[32px] leading-none tracking-[-0.03em] sm:text-[40px]">Mis pedidos</h1>
+      <h1 className="font-display text-[2rem] leading-[1.05] tracking-[-0.03em] sm:text-[2.5rem]">Mis pedidos</h1>
       {orders.length === 0 ? (
         <div className="flex flex-col items-start gap-3 rounded-surface bg-surface p-6 ring-1 ring-line sm:p-8">
-          <p className="text-[17px] font-semibold">Aún no has hecho pedidos.</p>
+          <p className="text-title font-semibold">Aún no has hecho pedidos.</p>
           <Link
             href="/comercios"
-            className="press inline-flex h-12 items-center rounded-control bg-route px-6 text-[15px] font-bold text-ink no-underline hover:bg-route-deep"
+            className="press inline-flex h-12 items-center rounded-control bg-route px-6 text-body font-bold text-ink no-underline hover:bg-route-deep"
           >
             Ver comercios
           </Link>
@@ -41,11 +41,11 @@ export default async function OrdersPage() {
               <li key={o.publicCode}>
                 <Link
                   href={`/pedidos/${o.publicCode}`}
-                  className="flex items-center justify-between gap-4 px-5 py-4 text-ink no-underline transition-colors duration-150 hover:bg-ink/[0.03] sm:px-6"
+                  className="tap-row flex items-center justify-between gap-4 px-5 py-4 text-ink no-underline transition-colors duration-150 hover:bg-ink/[0.03] sm:px-6"
                 >
                   <span className="min-w-0">
-                    <span className="block truncate text-[16px] font-semibold">{o.store.name}</span>
-                    <span className="block text-[13.5px] text-ink-soft">
+                    <span className="block truncate text-lead font-semibold">{o.store.name}</span>
+                    <span className="block text-small text-ink-soft">
                       <span className="tabular">#{o.publicCode}</span> · {dateFmt.format(o.createdAt)} ·{" "}
                       <span
                         className={
@@ -57,7 +57,7 @@ export default async function OrdersPage() {
                     </span>
                   </span>
                   <span className="flex flex-none items-center gap-3">
-                    <span className="tabular text-[15px] font-bold">{formatUsd(o.totalCents)}</span>
+                    <span className="tabular text-body font-bold">{formatUsd(o.totalCents)}</span>
                     <ArrowRight aria-hidden className="size-[18px] text-ink/35" strokeWidth={1.75} />
                   </span>
                 </Link>

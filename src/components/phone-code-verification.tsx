@@ -61,7 +61,7 @@ export function PhoneCodeVerification({ phone, verified: initialVerified, pendin
   if (verified && !editing) {
     return (
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <p role="status" className="flex items-center gap-2 text-[15px]">
+        <p role="status" className="flex items-center gap-2 text-body">
           <CheckCircle2 aria-hidden className="size-[18px] flex-none text-route-deep" strokeWidth={2.25} />
           <span>
             <span className="tabular font-semibold">{displayPhone(shownPhone)}</span>
@@ -104,6 +104,7 @@ export function PhoneCodeVerification({ phone, verified: initialVerified, pendin
       <Field
         label="Celular (WhatsApp)"
         name="phone"
+        check="phone"
         type="tel"
         inputMode="tel"
         autoComplete="tel-national"

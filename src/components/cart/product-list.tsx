@@ -48,14 +48,14 @@ export function ProductList({ store, products }: { store: CartStore; products: P
           role="alert"
           className="flex flex-col gap-3 rounded-surface bg-surface p-4 ring-2 ring-route sm:flex-row sm:items-center sm:justify-between sm:p-5"
         >
-          <p className="text-[15px]">
+          <p className="text-body">
             Tu carrito tiene productos de <strong>{cartStore.name}</strong>. Cada pedido es de un solo comercio.
           </p>
           <div className="flex flex-none gap-2">
             <button
               type="button"
               onClick={() => setPending(null)}
-              className="min-h-11 rounded-control px-4 text-[14px] font-medium ring-1 ring-ink/20 transition-colors duration-150 hover:bg-ink/[0.06]"
+              className="min-h-11 rounded-control px-4 text-small font-medium ring-1 ring-ink/20 transition-colors duration-150 hover:bg-ink/[0.06]"
             >
               Mantener
             </button>
@@ -66,7 +66,7 @@ export function ProductList({ store, products }: { store: CartStore; products: P
                 setPending(null);
                 setOpenId(null);
               }}
-              className="press min-h-11 rounded-control bg-route px-4 text-[14px] font-bold text-ink hover:bg-route-deep"
+              className="press min-h-11 rounded-control bg-route px-4 text-small font-bold text-ink hover:bg-route-deep"
             >
               Vaciar y empezar aquí
             </button>
@@ -93,9 +93,9 @@ export function ProductList({ store, products }: { store: CartStore; products: P
                   />
                 ) : null}
                 <div className="min-w-0 flex-1">
-                  <p className="text-[16px] font-semibold">{p.name}</p>
-                  {p.description ? <p className="text-[13.5px] text-ink-soft">{p.description}</p> : null}
-                  <p className="tabular mt-0.5 text-[15px] font-bold">
+                  <p className="text-lead font-semibold">{p.name}</p>
+                  {p.description ? <p className="text-small text-ink-soft">{p.description}</p> : null}
+                  <p className="tabular mt-0.5 text-body font-bold">
                     {hasOptions ? <span className="font-medium text-ink-soft">Desde </span> : null}
                     {formatUsd(p.priceCents)}
                   </p>
@@ -109,7 +109,7 @@ export function ProductList({ store, products }: { store: CartStore; products: P
                     onClick={() => setOpenId(open ? null : p.id)}
                     aria-expanded={open}
                     aria-controls={`opciones-${p.id}`}
-                    className={`press inline-flex h-11 flex-none items-center gap-1.5 rounded-control px-4 text-[14px] font-bold text-ink ${
+                    className={`press inline-flex h-11 flex-none items-center gap-1.5 rounded-control px-4 text-small font-bold text-ink ${
                       open ? "ring-1 ring-ink/20 hover:bg-ink/[0.06]" : "bg-route hover:bg-route-deep"
                     }`}
                   >
@@ -127,7 +127,7 @@ export function ProductList({ store, products }: { store: CartStore; products: P
                     onClick={() =>
                       addLine({ key: lineKey(p.id, []), productId: p.id, name: p.name, optionIds: [], optionsSummary: null, priceCents: p.priceCents })
                     }
-                    className="press inline-flex h-11 flex-none items-center gap-1.5 rounded-control bg-route px-4 text-[14px] font-bold text-ink hover:bg-route-deep"
+                    className="press inline-flex h-11 flex-none items-center gap-1.5 rounded-control bg-route px-4 text-small font-bold text-ink hover:bg-route-deep"
                     aria-label={`Agregar ${p.name}`}
                   >
                     <Plus aria-hidden className="size-4" strokeWidth={2.5} />
@@ -181,7 +181,7 @@ function Stepper({ label, value, onChange }: { label: string; value: number; onC
       >
         <Minus aria-hidden className="size-4" strokeWidth={2.25} />
       </button>
-      <span className="tabular w-9 text-center text-[15px] font-bold" aria-live="polite">
+      <span className="tabular w-9 text-center text-body font-bold" aria-live="polite">
         {value}
       </span>
       <button
@@ -248,10 +248,10 @@ function OptionPicker({ product, onAdd }: { product: Product; onAdd: (line: NewC
         return (
           <fieldset key={g.id} className="flex flex-col gap-2" aria-describedby={`${baseId}-${g.id}-regla`}>
             <legend className="flex w-full items-baseline justify-between gap-3">
-              <span className="text-[15px] font-bold">{g.name}</span>
+              <span className="text-body font-bold">{g.name}</span>
               <span
                 id={`${baseId}-${g.id}-regla`}
-                className={`text-[13px] font-medium ${missing ? "text-brand-deep" : "text-ink-soft"}`}
+                className={`text-micro font-medium ${missing ? "text-brand-deep" : "text-ink-soft"}`}
               >
                 {groupRule(g)}
                 {g.minSelect > 0 ? " · obligatorio" : ""}
@@ -290,8 +290,8 @@ function OptionPicker({ product, onAdd }: { product: Product; onAdd: (line: NewC
                         single ? <span className="size-2 rounded-full bg-white" /> : <Check className="size-3.5" strokeWidth={3} />
                       ) : null}
                     </span>
-                    <span className="min-w-0 flex-1 text-[15px]">{o.name}</span>
-                    <span className="tabular flex-none text-[14px] font-semibold text-ink-soft">
+                    <span className="min-w-0 flex-1 text-body">{o.name}</span>
+                    <span className="tabular flex-none text-small font-semibold text-ink-soft">
                       {o.priceDeltaCents > 0 ? `+${formatUsd(o.priceDeltaCents)}` : "Incluido"}
                     </span>
                   </label>
@@ -299,7 +299,7 @@ function OptionPicker({ product, onAdd }: { product: Product; onAdd: (line: NewC
               })}
             </div>
             {missing ? (
-              <p className="text-[13.5px] font-medium text-brand-deep">Elige {g.minSelect === 1 ? "una opción" : `${g.minSelect} opciones`} para continuar.</p>
+              <p className="text-small font-medium text-brand-deep">Elige {g.minSelect === 1 ? "una opción" : `${g.minSelect} opciones`} para continuar.</p>
             ) : null}
           </fieldset>
         );
@@ -310,7 +310,7 @@ function OptionPicker({ product, onAdd }: { product: Product; onAdd: (line: NewC
         <button
           type="button"
           onClick={submit}
-          className="press inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-control bg-route px-5 text-[15px] font-bold text-ink hover:bg-route-deep sm:flex-none"
+          className="press inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-control bg-route px-5 text-body font-bold text-ink hover:bg-route-deep sm:flex-none"
         >
           Agregar · <span className="tabular">{formatUsd(unitCents * quantity)}</span>
         </button>

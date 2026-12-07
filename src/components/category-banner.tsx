@@ -18,8 +18,8 @@ export function CategoryBanner({ label, image, count }: Props) {
       className="flex items-center justify-between gap-4 overflow-hidden rounded-surface bg-surface py-3 pr-3 pl-5 ring-1 ring-line sm:gap-8 sm:py-4 sm:pr-6 sm:pl-8"
     >
       <div className="flex min-w-0 flex-col gap-1.5">
-        <h2 className="font-display text-[30px] leading-none tracking-[-0.03em] sm:text-[44px]">{label}</h2>
-        <p className="text-[15px] text-ink-soft">
+        <h2 className="font-display text-[1.875rem] leading-[1.05] tracking-[-0.03em] sm:text-[2.75rem]">{label}</h2>
+        <p className="text-body text-ink-soft">
           En Otavalo · <span className="tabular">{count}</span> {count === 1 ? "disponible" : "disponibles"}
         </p>
       </div>

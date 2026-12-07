@@ -57,7 +57,7 @@ export function EmailVerification({ email, verified: initialVerified, codeAlread
 
   if (verified) {
     return (
-      <p role="status" className="flex items-center gap-2 text-[15px]">
+      <p role="status" className="flex items-center gap-2 text-body">
         <CheckCircle2 aria-hidden className="size-[18px] flex-none text-route-deep" strokeWidth={2.25} />
         <span className="min-w-0 [overflow-wrap:anywhere]">
           <span className="font-semibold">{email}</span>
@@ -71,7 +71,7 @@ export function EmailVerification({ email, verified: initialVerified, codeAlread
     return (
       <div className="flex flex-col gap-4">
         <FormError message={sendError} />
-        <p className="text-[15px] leading-relaxed">
+        <p className="text-body leading-relaxed">
           Te enviaremos un código de 6 dígitos a <span className="font-semibold [overflow-wrap:anywhere]">{email}</span>.
         </p>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
@@ -80,7 +80,7 @@ export function EmailVerification({ email, verified: initialVerified, codeAlread
             onClick={send}
             disabled={sending}
             aria-busy={sending || undefined}
-            className="press inline-flex h-[52px] items-center justify-center gap-2 rounded-control bg-route px-6 text-[15px] font-bold text-ink hover:bg-route-deep disabled:cursor-progress disabled:opacity-70"
+            className="press inline-flex h-[52px] items-center justify-center gap-2 rounded-control bg-route px-6 text-body font-bold text-ink hover:bg-route-deep disabled:cursor-progress disabled:opacity-70"
           >
             {sending ? (
               <LoaderCircle aria-hidden className="size-[18px] animate-spin motion-reduce:animate-none" />

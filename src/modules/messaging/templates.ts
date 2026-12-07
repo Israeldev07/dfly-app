@@ -39,9 +39,9 @@ export const TEMPLATE_DEFINITIONS: TemplateDefinition[] = [
     name: TEMPLATES.adminNewOrder,
     category: "UTILITY",
     body:
-      "Llegó un nuevo pedido a Dfly con el código #{{1}}.\nComercio: {{2}}\nProductos: {{3}}\n" +
+      "Llegó un nuevo pedido a Flymoto con el código #{{1}}.\nComercio: {{2}}\nProductos: {{3}}\n" +
       "Total a cobrar: {{4}}, forma de pago: {{5}}\nCliente: {{6}}, teléfono {{7}}\n" +
-      "Dirección de entrega: {{8}}\nIndicaciones: {{9}}\nRevisa el detalle en el panel de Dfly.",
+      "Dirección de entrega: {{8}}\nIndicaciones: {{9}}\nRevisa el detalle en el panel de Flymoto.",
     example: [
       "A7K2Q",
       "La Casa del Sabor",
@@ -58,7 +58,7 @@ export const TEMPLATE_DEFINITIONS: TemplateDefinition[] = [
     name: TEMPLATES.storeRequest,
     category: "UTILITY",
     body:
-      "Nuevo pedido de Dfly #{{1}}\nProductos: {{2}}\nIndicaciones: {{3}}\n" +
+      "Nuevo pedido de Flymoto #{{1}}\nProductos: {{2}}\nIndicaciones: {{3}}\n" +
       "Pulsa Aceptar si puedes prepararlo o Rechazar si no.",
     example: ["A7K2Q", "2 x Hamburguesa clásica (papas fritas), 1 x Limonada", "Sin cebolla"],
     quickReplies: ["Aceptar", "Rechazar"],
@@ -66,13 +66,13 @@ export const TEMPLATE_DEFINITIONS: TemplateDefinition[] = [
   {
     name: TEMPLATES.orderDetailPart,
     category: "UTILITY",
-    body: "Pedido #{{1}}, parte {{2}}:\n{{3}}\nContinuación del pedido de Dfly.",
+    body: "Pedido #{{1}}, parte {{2}}:\n{{3}}\nContinuación del pedido de Flymoto.",
     example: ["A7K2Q", "2/3", "1 x Papas fritas, 3 x Empanada de queso"],
   },
   {
     name: TEMPLATES.adminResult,
     category: "UTILITY",
-    body: "Pedido #{{1}}: {{2}} lo marcó como {{3}}. Puedes verlo en el panel de Dfly.",
+    body: "Pedido #{{1}}: {{2}} lo marcó como {{3}}. Puedes verlo en el panel de Flymoto.",
     example: ["A7K2Q", "La Casa del Sabor", "ACEPTADO"],
   },
   {
@@ -102,15 +102,15 @@ export const TEMPLATE_DEFINITIONS: TemplateDefinition[] = [
   {
     name: TEMPLATES.storeCancelled,
     category: "UTILITY",
-    body: "El pedido #{{1}} de Dfly para {{2}} fue CANCELADO. Por favor, no lo prepares.",
+    body: "El pedido #{{1}} de Flymoto para {{2}} fue CANCELADO. Por favor, no lo prepares.",
     example: ["A7K2Q", "La Casa del Sabor"],
   },
   {
     name: TEMPLATES.storeLate,
     category: "UTILITY",
     body:
-      "El pedido #{{1}} de Dfly para {{2}} ya está {{3}}: NO lo prepares. Si pulsas Aceptar o Rechazar, " +
-      "no se registrará. Dfly te contactará si hace falta.",
+      "El pedido #{{1}} de Flymoto para {{2}} ya está {{3}}: NO lo prepares. Si pulsas Aceptar o Rechazar, " +
+      "no se registrará. Flymoto te contactará si hace falta.",
     example: ["A7K2Q", "La Casa del Sabor", "VENCIDO"],
   },
   {
@@ -130,7 +130,7 @@ export const TEMPLATE_DEFINITIONS: TemplateDefinition[] = [
     category: "UTILITY",
     body:
       "Hay una nueva solicitud de cancelación para el pedido #{{1}} del comercio {{2}}. " +
-      "El cliente {{3}} pide cancelarlo por este motivo: {{4}}. Revísala y respóndele desde el panel de Dfly.",
+      "El cliente {{3}} pide cancelarlo por este motivo: {{4}}. Revísala y respóndele desde el panel de Flymoto.",
     example: ["A7K2Q", "La Casa del Sabor", "María Pérez", "Me equivoqué de dirección"],
   },
   {

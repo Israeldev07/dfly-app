@@ -79,8 +79,9 @@ const LANG = "es";
 
 /** Meta rechaza el envío (error 132005) si el cuerpo, ya con las variables, supera 1024 caracteres. */
 export const TEMPLATE_BODY_LIMIT = 1024;
-/** Tope para el texto fijo de las plantillas de pedido en Meta; el resto queda para las variables. */
-export const TEMPLATE_FIXED_TEXT_MAX = 200;
+/** Tope para el texto fijo de las plantillas de pedido en Meta; el resto queda para las variables.
+ * La más larga es `nuevo_pedido_admin` (206 con "Flymoto"): si una plantilla aprobada lo supera, el test falla. */
+export const TEMPLATE_FIXED_TEXT_MAX = 210;
 const PARAMS_BUDGET = TEMPLATE_BODY_LIMIT - TEMPLATE_FIXED_TEXT_MAX;
 /**
  * Más continuaciones que esto no se aceptan: el checkout pide dividir el pedido. Alcanza para un carrito
@@ -248,7 +249,7 @@ export function storeRequestMessage(
     language: LANG,
     bodyParams: params,
     quickReplies: [payloads.accept, payloads.reject],
-    preview: `Pedido #${params[0]} de Dfly: ${params[1]}. Indicaciones: ${params[2]}. [Aceptar] [Rechazar]`,
+    preview: `Pedido #${params[0]} de Flymoto: ${params[1]}. Indicaciones: ${params[2]}. [Aceptar] [Rechazar]`,
     ...(continuation.length > 0 ? { continuation } : {}),
   };
 }
@@ -307,7 +308,7 @@ export function storeCancelledMessage(o: Pick<StoreOrderView, "publicCode" | "st
     template: TEMPLATES.storeCancelled,
     language: LANG,
     bodyParams: params,
-    preview: `Pedido #${params[0]} de Dfly para ${params[1]} fue CANCELADO. No lo prepares.`,
+    preview: `Pedido #${params[0]} de Flymoto para ${params[1]} fue CANCELADO. No lo prepares.`,
   };
 }
 
@@ -326,7 +327,7 @@ export function storeLateResponseMessage(
     template: TEMPLATES.storeLate,
     language: LANG,
     bodyParams: params,
-    preview: `Pedido #${params[0]} de Dfly para ${params[1]} ya está ${params[2]}: NO lo prepares. Si pulsas Aceptar o Rechazar, no se registrará. Dfly te contactará si hace falta.`,
+    preview: `Pedido #${params[0]} de Flymoto para ${params[1]} ya está ${params[2]}: NO lo prepares. Si pulsas Aceptar o Rechazar, no se registrará. Flymoto te contactará si hace falta.`,
   };
 }
 
@@ -417,6 +418,6 @@ export function authCodeMessage(code: string): OutgoingMessage {
     language: LANG,
     bodyParams: [code],
     otpCode: code,
-    preview: `${code} es tu código de verificación de Dfly.`,
+    preview: `${code} es tu código de verificación de Flymoto.`,
   };
 }

@@ -31,7 +31,7 @@ export function hashInboundToken(token: string, secret: string) {
 
 /** Texto que el cliente envía desde WhatsApp (va precargado en el enlace wa.me). */
 export function inboundMessageText(token: string) {
-  return `Hola Dfly, quiero verificar mi número. Código: ${INBOUND_TOKEN_PREFIX}${token}`;
+  return `Hola Delivery flymoto, quiero verificar mi número. Código: ${INBOUND_TOKEN_PREFIX}${token}`;
 }
 
 const TOKEN_IN_TEXT = new RegExp(`DFLY[-\\s]?([${TOKEN_ALPHABET}]{${INBOUND_TOKEN_LENGTH}})(?![A-Z0-9])`);
